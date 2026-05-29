@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganz schön clever</title>
+    <style>
+        :root {
+            --bg: #f5f0e8;
+            --sheet-bg: #fdfaf3;
+            --text: #2c2416;
+            --cell-size: 40px;
+            --divider-size: 10px;
+            --border-radius: 6px;
+            --gap-sm: 2px;
+
+            --yellow: #d6a800;
+            --blue: #2563eb;
+            --green: #16a34a;
+            --orange: #ea580c;
+            --purple: #7c3aed;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #e8e0d5;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 5px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .sheet-container {
+            background: var(--sheet-bg);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+            padding: 15px;
+            max-width: 710px;
+            width: 100%;
+        }
+        .sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .sheet-title { font-size: 1.5rem; font-weight: 700; color: #3a2f1f; }
+        .reset-btn {
+            background: #e5dfd3; border: none; padding: 6px 16px;
+            border-radius: 20px; cursor: pointer; font-weight: 600;
+            font-size: 0.8rem; color: #5c5344;
+        }
+        .reset-btn:hover { background: #d5cec0; }
+
+        .counters-bar {
+            display: flex; gap: 18px; margin-bottom: 12px;
+            font-size: 0.8rem; font-weight: 600; color: #5c5344;
+            align-items: center; flex-wrap: wrap;
+        }
+        .counter-item {
+            background: #f0ede5; border-radius: 20px;
+            padding: 4px 12px; display: flex; align-items: center; gap: 6px;
+        }
+        .counter-item.total-score-item {
+            margin-left: auto;
+            background: #3a2f1f; color: #fff;
+        }
+
+        .top-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: nowrap; }
+        .top-row .section-box { flex: 1 1 0; min-width: 0; }
+        .bottom-section { display: flex; flex-direction: column; gap: 12px; }
+        .bottom-section .section-box { max-width: 680px; }
+
+        .section-box {
+            border-radius: 12px;
+            padding: 10px 12px;
+            border: 2px solid;
+            position: relative;
+        }
+
+        #section-yellow { background: #fef08a; border-color: var(--yellow); }
+        #section-blue { background: #bfdbfe; border-color: var(--blue); }
+        #section-green { background: #bbf7d0; border-color: var(--green); }
+        #section-orange { background: #fed7aa; border-color: var(--orange); }
+        #section-purple { background: #ede9fe; border-color: var(--purple); }
+
+        .section-label {
+            font-weight: 700; font-size: 0.8rem; text-transform: uppercase;
+            letter-spacing: 0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+        }
+
+        .block-score {
+            position: absolute;
+            bottom: 6px; right: 10px;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        .block-score.yellow { color: var(--yellow); }
+        .block-score.blue { color: var(--blue); }
+        .block-score.green { color: var(--green); }
+        .block-score.orange { color: var(--orange); }
+        .block-score.purple { color: var(--purple); }
+
+        .cell {
+            width: var(--cell-size); height: var(--cell-size);
+            border-radius: var(--border-radius); border: 2px solid #d5cec0;
+            background: #ffffff; cursor: pointer; display: flex;
+            align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.9rem; color: #4a4035;
+            transition: 0.1s ease; flex-shrink: 0; position: relative;
+        }
+        .cell.marked-yellow { background: var(--yellow); border-color: var(--yellow); color: #fff; cursor: default; }
+        .cell.marked-blue { background: var(--blue); border-color: var(--blue); color: #fff; cursor: default; }
+        .cell.marked-green { background: var(--green); border-color: var(--green); color: #fff; cursor: default; }
+        .cell.marked-orange { background: var(--orange); border-color: var(--orange); color: #fff; cursor: default; }
+        .cell.marked-purple { background: var(--purple); border-color: var(--purple); color: #fff; cursor: default; }
+        .cell.locked {
+            background: #eee8dd; border-color: #d5cec0;
+            color: #b9af9c; cursor: not-allowed; font-weight: 400;
+        }
+        .cell.yellow-locked {
+            background: #fef5d0; border-color: var(--yellow);
+            color: var(--yellow); cursor: not-allowed; font-weight: 400; opacity: 0.6;
+        }
+        .cell.pending-available {
+            box-shadow: 0 0 8px rgba(224,128,64,0.5);
+            animation: pulse 1.2s infinite;
+        }
+        .cell.pending-yellow { border-color: var(--yellow); animation: pulse-yellow 1.2s infinite; }
+        .cell.pending-blue { border-color: var(--blue); animation: pulse-blue 1.2s infinite; }
+        .cell.pending-green { border-color: var(--green); animation: pulse-green 1.2s infinite; }
+        @keyframes pulse-yellow {
+            0% { box-shadow: 0 0 4px rgba(214,168,0,0.4); }
+            50% { box-shadow: 0 0 12px rgba(214,168,0,0.8); }
+            100% { box-shadow: 0 0 4px rgba(214,168,0,0.4); }
+        }
+        @keyframes pulse-blue {
+            0% { box-shadow: 0 0 4px rgba(37,99,235,0.4); }
+            50% { box-shadow: 0 0 12px rgba(37,99,235,0.8); }
+            100% { box-shadow: 0 0 4px rgba(37,99,235,0.4); }
+        }
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 4px rgba(22,163,74,0.4); }
+            50% { box-shadow: 0 0 12px rgba(22,163,74,0.8); }
+            100% { box-shadow: 0 0 4px rgba(22,163,74,0.4); }
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 4px rgba(224,128,64,0.4); }
+            50% { box-shadow: 0 0 12px rgba(224,128,64,0.8); }
+            100% { box-shadow: 0 0 4px rgba(224,128,64,0.4); }
+        }
+        .cell:hover:not(.locked):not(.yellow-locked):not(.marked-yellow):not(.marked-blue):not(.marked-green):not(.marked-orange):not(.marked-purple) { border-color: #a09580; transform: translateY(-1px); }
+        .cell:active:not(.locked):not(.yellow-locked):not(.marked-yellow):not(.marked-blue):not(.marked-green):not(.marked-orange):not(.marked-purple) { transform: scale(0.94); }
+
+        .divider {
+            width: var(--divider-size); display: flex;
+            align-items: center; justify-content: center;
+            font-size: 0.8rem; color: #b9af9c; flex-shrink: 0;
+        }
+        .divider.invisible { visibility: hidden; }
+
+        /* стрелка перед первой ячейкой */
+        .row-arrow {
+            width: 30px; height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            border-radius: 4px;
+            margin-right: 2px;
+        }
+        .row-arrow.green { color: var(--green); }
+        .row-arrow.orange { color: var(--orange); }
+        .row-arrow.purple { color: var(--purple); }
+
+        /* жёлтая сетка с разделителями */
+        .yellow-grid-container { display: flex; flex-direction: column; gap: 1px; }
+        .yellow-row-grid {
+            display: grid;
+            grid-template-columns: var(--cell-size) var(--divider-size) var(--cell-size) var(--divider-size) var(--cell-size) var(--divider-size) var(--cell-size);
+            align-items: center;
+        }
+        .vertical-divider-row {
+            display: grid;
+            grid-template-columns: var(--cell-size) var(--divider-size) var(--cell-size) var(--divider-size) var(--cell-size) var(--divider-size) var(--cell-size);
+            height: var(--divider-size);
+            text-align: center;
+        }
+        .vertical-divider-row span { display: flex; align-items: center; justify-content: center; }
+
+        .yellow-row-wrapper {
+            display: flex; align-items: center; gap: 4px;
+        }
+        .yellow-bonus {
+            width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; font-weight: 600; border-radius: 4px;
+            background: #f0ede5; opacity: 0.7; transition: 0.15s;
+            border: 1.5px solid var(--yellow);
+        }
+        .yellow-bonus.received { opacity: 1; background: #ddd8cc; }
+        .yellow-bonus.received.bonus-fill-blue,
+        .yellow-bonus.received.bonus-fill-green,
+        .yellow-bonus.received.bonus-fill-orange,
+        .yellow-bonus.received.bonus-fill-yellow,
+        .yellow-bonus.received.bonus-fill-purple { background: transparent; }
+
+        .yellow-col-row {
+            display: flex;
+            align-items: center;
+            margin-top: 2px;
+        }
+        .yellow-col-bonus {
+            width: var(--cell-size); text-align: center; font-size: 0.7rem; font-weight: 600; color: #8a7a5c;
+            display: flex; flex-direction: column; align-items: center; flex-shrink: 0;
+        }
+        .yellow-col-bonus .arrow-down { font-size: 0.6rem; }
+
+        /* бонус в виде квадратика на месте диагонального +1 */
+        .diag-bonus-sq {
+            width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; font-weight: 600; border-radius: 4px;
+            background: #f0ede5; opacity: 0.7; transition: 0.15s;
+            border: 1.5px solid var(--yellow);
+            flex-shrink: 0;
+        }
+        .diag-bonus-sq.received { opacity: 1; background: #ddd8cc; }
+
+        /* синяя сетка */
+        .blue-grid-container { display: flex; flex-direction: column; gap: 1px; }
+        .blue-row-grid {
+            display: grid;
+            grid-template-columns: var(--cell-size) var(--divider-size) var(--cell-size) var(--divider-size) var(--cell-size) var(--divider-size) var(--cell-size);
+            align-items: center;
+        }
+        .blue-row-wrapper { display: flex; align-items: center; gap: 4px; }
+        .blue-bonus {
+            width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; font-weight: 600; border-radius: 4px;
+            background: #f0ede5; opacity: 0.7; transition: 0.15s;
+            border: 1.5px solid var(--blue);
+        }
+        .blue-bonus.received { opacity: 1; background: #d9e2ec; }
+        .blue-bonus.received.bonus-fill-yellow,
+        .blue-bonus.received.bonus-fill-orange,
+        .blue-bonus.received.bonus-fill-green,
+        .blue-bonus.received.bonus-fill-purple,
+        .blue-bonus.received.bonus-fill-blue { background: transparent; }
+
+        .blue-col-row {
+            display: flex;
+            align-items: center;
+            margin-top: 2px;
+        }
+        .blue-col-bonus {
+            width: var(--cell-size); text-align: center; font-size: 0.7rem; font-weight: 600;
+            color: #5c5344; display: flex; flex-direction: column; align-items: center; flex-shrink: 0;
+        }
+        .blue-col-bonus-icon {
+            width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; border-radius: 4px; background: #f0ede5; opacity: 0.7; margin-top: 2px;
+            border: 1.5px solid var(--blue);
+        }
+        .blue-col-bonus-icon.received { opacity: 1; background: #d9e2ec; }
+        .blue-col-bonus-icon.received.bonus-fill-green,
+        .blue-col-bonus-icon.received.bonus-fill-purple { background: transparent; }
+
+        /* шкала очков синего блока */
+        .blue-score-ref {
+            display: flex;
+            gap: 1px;
+            margin-bottom: 4px;
+            flex-wrap: nowrap;
+        }
+        .blue-score-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 20px;
+            flex-shrink: 0;
+        }
+        .blue-score-item .score-circle {
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            border: 1.5px solid var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.58rem;
+            font-weight: 900;
+            color: var(--blue);
+            transition: 0.15s;
+        }
+        .blue-score-item .score-circle.filled {
+            background: var(--blue);
+            color: #fff;
+            border-color: var(--blue);
+        }
+        .blue-score-item .score-idx {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: #5c5344;
+            margin-top: 1px;
+        }
+
+        .cell-wrapper { display: flex; flex-direction: column; align-items: center; gap: 1px; flex-shrink: 0; }
+        .cell-bonus {
+            font-size: 0.55rem; font-weight: 600; width: 32px; height: 18px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 3px; background: #f0ede5; opacity: 1; transition: 0.15s;
+            border: 1px solid #d5cec0;
+        }
+        .cell-bonus.received { background: #ddd8cc; }
+        .cell-bonus.received.bonus-fill-blue,
+        .cell-bonus.received.bonus-fill-green,
+        .cell-bonus.received.bonus-fill-yellow,
+        .cell-bonus.received.bonus-fill-orange,
+        .cell-bonus.received.bonus-fill-purple { background: transparent; }
+        .cell-bonus.is-hidden { visibility: hidden; }
+        .cell-bonus-top {
+            font-size: 0.55rem; font-weight: 600; width: 32px; height: 18px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 3px; background: #f0ede5; opacity: 1; transition: 0.15s;
+        }
+        .cell-bonus-top.marked {
+            background: var(--green);
+            opacity: 0.4;
+            color: #fff;
+        }
+
+        /* бонусы с заливкой цветом цели */
+        .bonus-fill-yellow { background: var(--yellow); color: #fff; border-color: var(--yellow); }
+        .bonus-fill-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+        .bonus-fill-green { background: var(--green); color: #fff; border-color: var(--green); }
+        .bonus-fill-orange { background: var(--orange); color: #fff; border-color: var(--orange); }
+        .bonus-fill-purple { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+        .simple-row { display: flex; gap: 2px; flex-wrap: nowrap; margin: 4px 0; align-items: center; }
+        .simple-row-green { display: flex; gap: 2px; flex-wrap: nowrap; margin: 2px 0; align-items: center; }
+        .multiplier-badge {
+            position: absolute; bottom: 2px; right: 2px;
+            font-size: 0.55rem; font-weight: 600; color: #b9af9c; opacity: 0.7;
+        }
+
+        .dice-area {
+            display: flex; align-items: flex-start; gap: 20px;
+            padding: 12px; background: #f9f7f2; border-radius: 8px;
+            border: 1px dashed #d5cec0;
+            max-width: 680px;
+            margin-bottom: 12px;
+        }
+        .dice-vertical { display: flex; flex-direction: column; gap: 6px; }
+        .dice-horizontal { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .dice-slot {
+            width: 40px; height: 40px; border: 2px solid #c4b89e;
+            border-radius: 6px; background: #fff; display: flex;
+            align-items: center; justify-content: center;
+            font-weight: 600; color: #5c5344;
+        }
+        .dice-tray {
+            border: 2px dashed #b9af9c; border-radius: 8px;
+            padding: 8px 16px; font-size: 0.8rem; color: #7a6e5c;
+            min-width: 100px; text-align: center;
+        }
+
+        .pending-message { background: #fef5ec; border: 1px solid #e08040; border-radius: 8px; padding: 6px 12px; font-weight: 600; color: #c05a20; display: inline-block; margin: 4px 0; }
+
+        .purple-divider {
+            width: var(--divider-size);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--purple);
+            flex-shrink: 0;
+            padding-top: 0;
+            margin-top: -18px;
+        }
+
+        /* пара кубиков для синего блока (первая ячейка) */
+        .blue-dice-pair {
+            display: flex; align-items: center; gap: 2px;
+            font-size: 0.55rem; font-weight: 700;
+        }
+        .blue-dice-pair .dice-blue {
+            width: 12px; height: 12px; background: var(--blue);
+            border-radius: 2px; display: inline-block;
+        }
+        .blue-dice-pair .dice-white {
+            width: 12px; height: 12px; background: #fff;
+            border: 1.5px solid var(--blue); border-radius: 2px; display: inline-block;
+        }
+        .blue-dice-pair .dice-plus { color: var(--blue); font-size: 0.6rem; }
+
+        /* цветные кубики для броска */
+        .roll-dice {
+            display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+        }
+        .roll-dice .dice {
+            width: 36px; height: 36px;
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1rem;
+            border: 2px solid;
+            flex-shrink: 0;
+            transition: 0.1s;
+        }
+        .roll-dice .dice.dice-yellow { background: var(--yellow); border-color: #b89a00; color: #fff; }
+        .roll-dice .dice.dice-blue { background: var(--blue); border-color: #1d4ed8; color: #fff; }
+        .roll-dice .dice.dice-green { background: var(--green); border-color: #15803d; color: #fff; }
+        .roll-dice .dice.dice-orange { background: var(--orange); border-color: #c2410c; color: #fff; }
+        .roll-dice .dice.dice-purple { background: var(--purple); border-color: #6d28d9; color: #fff; }
+        .roll-dice .dice.dice-white { background: #fff; border-color: #c4b89e; color: #4a4035; }
+        .roll-dice .dice.rolling {
+            animation: diceShake 0.3s ease 2;
+        }
+        @keyframes diceShake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(8deg); }
+            50% { transform: rotate(-8deg); }
+            75% { transform: rotate(4deg); }
+            100% { transform: rotate(0deg); }
+        }
+        .roll-btn {
+            background: #3a2f1f; color: #fff; border: none;
+            padding: 8px 16px; border-radius: 20px; cursor: pointer;
+            font-weight: 600; font-size: 0.85rem;
+            transition: 0.15s; white-space: nowrap;
+        }
+        .roll-btn:hover { background: #5c4f3a; }
+        .roll-btn:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+    <div class="sheet-container" id="app">
+        <div class="sheet-header">
+            <div class="sheet-title">🎲 Ganz schön clever</div>
+            <button class="reset-btn" id="resetBtn">↺ Сброс</button>
+        </div>
+        <div class="counters-bar">
+            <div class="counter-item">🔄 Перебросы: <strong id="reroll-count">0</strong></div>
+            <div class="counter-item">➕ +1 кубик: <strong id="plus1-count">0</strong></div>
+            <div class="counter-item">🦊 Лисы: <span id="fox-count">0</span> <span id="fox-bonus">(×0=0)</span></div>
+            <div class="counter-item total-score-item">🏆 <strong id="totalScoreCounter">0</strong></div>
+        </div>
+
+        <div class="dice-area">
+            <div class="dice-vertical">
+                <div style="font-size:0.7rem; color:#7a6e5c;">Отлож.</div>
+                <div class="dice-slot"></div>
+                <div class="dice-slot"></div>
+                <div class="dice-slot"></div>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <span style="font-size:0.7rem; color:#7a6e5c;">Активные кубики</span>
+                    <button class="roll-btn" id="rollBtn">🎲 Бросить</button>
+                </div>
+                <div class="roll-dice" id="diceRow"></div>
+            </div>
+            <div class="dice-tray">Лоток сброса</div>
+        </div>
+
+        <div class="top-row">
+            <div class="section-box" id="section-yellow">
+                <div class="yellow-grid-container" id="yellowGridContainer"></div>
+                <div class="yellow-col-row" id="yellowColRow"></div>
+                <span class="block-score yellow" id="score-yellow">0</span>
+            </div>
+            <div class="section-box" id="section-blue">
+                <div class="blue-score-ref" id="blueScoreRef"></div>
+                <div class="blue-grid-container" id="blueGridContainer"></div>
+                <div class="blue-col-row" id="blueColRow"></div>
+                <span class="block-score blue" id="score-blue">0</span>
+            </div>
+        </div>
+
+        <div class="bottom-section">
+            <div class="section-box" id="section-green">
+                <div class="simple-row-green" id="greenRow"></div>
+                <span class="block-score green" id="score-green">0</span>
+            </div>
+            <div class="section-box" id="section-orange">
+                <div class="simple-row" id="orangeRow"></div>
+                <span class="block-score orange" id="score-orange">0</span>
+            </div>
+            <div class="section-box" id="section-purple">
+                <div class="simple-row" id="purpleRow"></div>
+                <span class="block-score purple" id="score-purple">0</span>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function() {
+            const state = {
+                yellow: [[3,6,5,null],[2,1,null,5],[1,null,2,4],[null,3,4,6]],
+                yellowMarked: Array(4).fill().map(()=>Array(4).fill(false)),
+                yellowRowBonusReceived: [false,false,false,false],
+                yellowDiagonalBonusReceived: false,
+                yellowExtraCell: false,
+
+                blue: [[null,2,3,4],[5,6,7,8],[9,10,11,12]],
+                blueMarked: Array(3).fill().map(()=>Array(4).fill(false)),
+                blueRowBonusReceived: [false,false,false],
+                blueColBonusReceived: [false,false,false,false],
+                blueExtraCell: false, blueExtraMarked: false,
+
+                greenMarked: new Array(11).fill(false), greenExtra: 0,
+                greenBonuses: [null,null,null,{type:'plus1',activated:false},null,{type:'blueX',activated:false},{type:'fox',activated:false},null,{type:'purple6',activated:false},{type:'reroll',activated:false},null],
+                orangeValues: new Array(11).fill(null),
+                orangeBonuses: [null,null,{type:'reroll',activated:false},null,{type:'yellowX',activated:false},{type:'reroll',activated:false},null,{type:'fox',activated:false},null,{type:'purple6',activated:false},null],
+                orangeMultipliers: {3:2,6:2,8:2,10:3},
+                purpleValues: new Array(11).fill(null),
+                purpleBonuses: [null,null,{type:'reroll',activated:false},{type:'blueX',activated:false},{type:'plus1',activated:false},{type:'yellowX',activated:false},{type:'fox',activated:false},{type:'reroll',activated:false},{type:'greenX',activated:false},{type:'orange6',activated:false},{type:'plus1',activated:false}],
+                foxes:0, plus1Count:0, rerollCount:0,
+                pendingYellowX: false, pendingBlueX: false,
+                pendingGreenX: false,
+            };
+
+            const greenScoreTable = [0,1,3,6,10,15,21,28,36,45,55,66];
+            const defaultScoreTable = [0,1,2,4,7,11,16,22,29,37,46,56];
+            const scoreByTable = (c,t) => c<=11 ? t[c] : t[11]+(c-11)*11;
+
+            const greenScoreValues = [1,3,6,10,15,21,28,36,45,55,66];
+            const greenReqValues = [1,2,3,4,5,1,2,3,4,5,6];
+
+            const blueScoreValues = [1,2,4,7,11,16,22,29,37,46,56];
+
+            // карта заполнения бонусов: какой бонус каким цветом заливать
+            const fillMap = {
+                'blueX': 'bonus-fill-blue',
+                'yellowX': 'bonus-fill-yellow',
+                'greenX': 'bonus-fill-green',
+                'orange4': 'bonus-fill-orange',
+                'orange5': 'bonus-fill-orange',
+                'orange6': 'bonus-fill-orange',
+                'purple6': 'bonus-fill-purple',
+            };
+            const fillCharMap = {
+                'blueX': '✕', 'yellowX': '✕', 'greenX': '✕',
+                'orange4': '4', 'orange5': '5', 'orange6': '6',
+                'purple6': '6',
+            };
+            // для row/col бонусов: какой текст/эмодзи к какому типу относится
+            const rowBonusTypeMap = {
+                '🔵x': { type: 'blueX', baseText: '🔵x' },
+                '🟠4': { type: 'orange4', baseText: '🟠4' },
+                '🟢x': { type: 'greenX', baseText: '🟢x' },
+                '🦊':  { type: 'fox', baseText: '🦊' },
+                '🟠5': { type: 'orange5', baseText: '🟠5' },
+                '🟡x': { type: 'yellowX', baseText: '🟡x' },
+                '↻':   { type: 'reroll', baseText: '↻' },
+                '🟣6': { type: 'purple6', baseText: '🟣6' },
+                '+1':  { type: 'plus1', baseText: '+1' },
+            };
+
+            function createBonusElement(bonusText, received, colorClass) {
+                const el = document.createElement('span');
+                if (colorClass === 'yellow-bonus') el.className = 'yellow-bonus';
+                else if (colorClass === 'blue-bonus') el.className = 'blue-bonus';
+                else el.className = 'cell-bonus';
+
+                const info = rowBonusTypeMap[bonusText];
+                if (info && fillMap[info.type]) {
+                    el.classList.add(fillMap[info.type]);
+                    el.textContent = fillCharMap[info.type];
+                } else {
+                    el.textContent = bonusText;
+                }
+                if (received) el.classList.add('received');
+                return el;
+            }
+
+            function createCellBonusFromType(bonusType, activated) {
+                const div = document.createElement('div');
+                div.className = 'cell-bonus';
+                if (bonusType === null) { div.classList.add('is-hidden'); return div; }
+
+                const fillClass = fillMap[bonusType] || null;
+                const fillChar = fillCharMap[bonusType] || null;
+
+                if (fillClass && fillChar) {
+                    div.classList.add(fillClass);
+                    div.textContent = fillChar;
+                } else {
+                    div.textContent = bonusType.replace('plus1','+1').replace('reroll','↻').replace('fox','🦊');
+                }
+                if (activated) div.classList.add('received');
+                return div;
+            }
+
+            function getBlueCount() {
+                let c=0;
+                for(let r=0;r<3;r++) for(let co=0;co<4;co++) if(state.blue[r][co]!==null&&state.blueMarked[r][co]) c++;
+                if(state.blueExtraCell&&state.blueExtraMarked) c++;
+                return c;
+            }
+
+            function renderBlueScoreRef() {
+                const container = document.getElementById('blueScoreRef');
+                container.innerHTML = '';
+                const blueCount = getBlueCount();
+                for (let i=0; i<11; i++) {
+                    const item = document.createElement('div');
+                    item.className = 'blue-score-item';
+                    const circle = document.createElement('div');
+                    circle.className = 'score-circle';
+                    if (i < blueCount) circle.classList.add('filled');
+                    circle.textContent = blueScoreValues[i];
+                    item.appendChild(circle);
+                    const idx = document.createElement('div');
+                    idx.className = 'score-idx';
+                    idx.textContent = i + 1;
+                    item.appendChild(idx);
+                    container.appendChild(item);
+                }
+            }
+
+            function renderYellow() {
+                const container = document.getElementById('yellowGridContainer');
+                container.innerHTML = '';
+                const rowBonuses = ['🔵x','🟠4','🟢x','🦊'];
+                for (let r=0; r<4; r++) {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'yellow-row-wrapper';
+                    const grid = document.createElement('div');
+                    grid.className = 'yellow-row-grid';
+                    for (let c=0; c<4; c++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        const val = state.yellow[r][c];
+                        if (val === null) {
+                            cell.classList.add('yellow-locked');
+                            cell.textContent = '✖';
+                        } else {
+                            cell.textContent = val;
+                            if (state.yellowMarked[r][c]) cell.classList.add('marked-yellow');
+                            else if (state.pendingYellowX) cell.classList.add('pending-yellow');
+                            cell.addEventListener('click', ()=>handleYellowClick(r,c));
+                        }
+                        grid.appendChild(cell);
+                        if (c < 3) {
+                            const div = document.createElement('div');
+                            div.className = 'divider';
+                            div.textContent = '—';
+                            grid.appendChild(div);
+                        }
+                    }
+                    wrapper.appendChild(grid);
+                    const arrow = document.createElement('span');
+                    arrow.className = 'arrow-right'; arrow.textContent = '→';
+                    wrapper.appendChild(arrow);
+                    const bonus = createBonusElement(rowBonuses[r], state.yellowRowBonusReceived[r], 'yellow-bonus');
+                    wrapper.appendChild(bonus);
+                    container.appendChild(wrapper);
+                    if (r < 3) {
+                        const vRow = document.createElement('div');
+                        vRow.className = 'vertical-divider-row';
+                        for (let i=0; i<7; i++) {
+                            const span = document.createElement('span');
+                            if (i%2===0) span.textContent = '|';
+
+                            vRow.appendChild(span);
+                        }
+                        container.appendChild(vRow);
+                    }
+                }
+                // column bonuses row with dividers
+                const colRow = document.getElementById('yellowColRow');
+                colRow.innerHTML = '';
+                const colScores = [10,14,16,20];
+                for (let c=0; c<4; c++) {
+                    const div = document.createElement('div');
+                    div.className = 'yellow-col-bonus';
+                    div.innerHTML = `<span class="arrow-down">↓</span><span>${colScores[c]}</span>`;
+                    colRow.appendChild(div);
+                    if (c < 3) {
+                        const div2 = document.createElement('div');
+                        div2.className = 'divider';
+                        colRow.appendChild(div2);
+                    }
+                }
+                // divider before diagonal bonus (now visible)
+                const diagDiv = document.createElement('div');
+                diagDiv.className = 'divider';
+                colRow.appendChild(diagDiv);
+                // diagonal bonus as square like other bonuses
+                const diagSq = document.createElement('span');
+                diagSq.className = 'diag-bonus-sq';
+                diagSq.textContent = '+1';
+                const diagFilled = [[0,0],[1,1],[2,2],[3,3]].every(([r,c])=>state.yellow[r][c]===null||state.yellowMarked[r][c]);
+                if (diagFilled) diagSq.classList.add('received');
+                colRow.appendChild(diagSq);
+            }
+
+            function renderBlue() {
+                const container = document.getElementById('blueGridContainer');
+                container.innerHTML = '';
+                const rowBonuses = ['🟠5','🟡x','🦊'];
+                for (let r=0; r<3; r++) {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'blue-row-wrapper';
+                    const grid = document.createElement('div');
+                    grid.className = 'blue-row-grid';
+                    for (let c=0; c<4; c++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        const val = state.blue[r][c];
+                        if (val === null) {
+                            // first cell: dice pair visual
+                            if (r === 0 && c === 0) {
+                                cell.style.border = 'none';
+                                cell.style.background = 'transparent';
+                                cell.style.cursor = 'default';
+                                cell.innerHTML = '<span class="blue-dice-pair">' +
+                                    '<span class="dice-blue"></span>' +
+                                    '<span class="dice-plus">+</span>' +
+                                    '<span class="dice-white"></span>' +
+                                    '</span>';
+                            } else {
+                                cell.classList.add('locked');
+                                cell.textContent = '✖';
+                            }
+                        } else {
+                            cell.textContent = val;
+                            if (state.blueMarked[r][c]) cell.classList.add('marked-blue');
+                            else if (state.pendingBlueX) cell.classList.add('pending-blue');
+                            cell.addEventListener('click', ()=>handleBlueClick(r,c));
+                        }
+                        grid.appendChild(cell);
+                        if (c < 3) {
+                            const div = document.createElement('div');
+                            div.className = 'divider';
+                            div.textContent = '—';
+                            grid.appendChild(div);
+                        }
+                    }
+                    wrapper.appendChild(grid);
+                    const arrow = document.createElement('span');
+                    arrow.className = 'arrow-right'; arrow.textContent = '→';
+                    wrapper.appendChild(arrow);
+                    const bonus = createBonusElement(rowBonuses[r], state.blueRowBonusReceived[r], 'blue-bonus');
+                    wrapper.appendChild(bonus);
+                    container.appendChild(wrapper);
+                    if (r < 2) {
+                        const vRow = document.createElement('div');
+                        vRow.className = 'vertical-divider-row';
+                        for (let i=0; i<7; i++) {
+                            const span = document.createElement('span');
+                            if (i%2===0) span.textContent = '|';
+                            vRow.appendChild(span);
+                        }
+                        container.appendChild(vRow);
+                    }
+                }
+                const colRow = document.getElementById('blueColRow');
+                colRow.innerHTML = '';
+                const colBonuses = ['↻','🟢x','🟣6','+1'];
+                for (let c=0; c<4; c++) {
+                    const wrapper = document.createElement('div');
+                    wrapper.style.display = 'flex'; wrapper.style.flexDirection = 'column'; wrapper.style.alignItems = 'center'; wrapper.style.flexShrink = '0';
+                    wrapper.style.width = 'var(--cell-size)';
+                    const arrow = document.createElement('span');
+                    arrow.className = 'arrow-down';
+                    arrow.style.fontSize = '0.6rem';
+                    arrow.textContent = '↓';
+                    wrapper.appendChild(arrow);
+                    const icon = document.createElement('div');
+                    icon.className = 'blue-col-bonus-icon';
+                    const info = rowBonusTypeMap[colBonuses[c]];
+                    if (info && fillMap[info.type]) {
+                        icon.classList.add(fillMap[info.type]);
+                        icon.textContent = fillCharMap[info.type];
+                    } else {
+                        icon.textContent = colBonuses[c];
+                    }
+                    if (state.blueColBonusReceived[c]) icon.classList.add('received');
+                    wrapper.appendChild(icon);
+                    colRow.appendChild(wrapper);
+                    if (c < 3) {
+                        const div2 = document.createElement('div');
+                        div2.className = 'divider invisible';
+                        colRow.appendChild(div2);
+                    }
+                }
+                renderBlueScoreRef();
+            }
+
+            function renderGreen() {
+                const row = document.getElementById('greenRow');
+                row.innerHTML = '';
+                const total = state.greenMarked.length + state.greenExtra;
+                const leadArrow = document.createElement('span');
+                leadArrow.className = 'row-arrow green';
+                leadArrow.textContent = '▶';
+                row.appendChild(leadArrow);
+                for (let i=0; i<total; i++) {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'cell-wrapper';
+                    const topScore = document.createElement('div');
+                    topScore.className = 'cell-bonus-top';
+                    if (state.greenMarked[i]) topScore.classList.add('marked');
+                    const score = i < greenScoreValues.length ? greenScoreValues[i] : '?';
+                    topScore.textContent = score;
+                    wrapper.appendChild(topScore);
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.innerHTML = `≥${i<greenReqValues.length?greenReqValues[i]:'?'}`;
+                    if (i<state.greenMarked.length && state.greenMarked[i]) cell.classList.add('marked-green');
+                    else if (state.pendingGreenX) cell.classList.add('pending-green');
+                    cell.addEventListener('click', ()=>handleGreenClick(i));
+                    wrapper.appendChild(cell);
+                    const bonus = (i<state.greenBonuses.length)?state.greenBonuses[i]:null;
+                    const bonusDiv = createCellBonusFromType(bonus ? bonus.type : null, bonus ? bonus.activated : false);
+                    wrapper.appendChild(bonusDiv);
+                    row.appendChild(wrapper);
+                    if (i < total-1) {
+                        const div = document.createElement('div');
+                        div.className = 'divider invisible';
+                        row.appendChild(div);
+                    }
+                }
+            }
+
+            function renderOrange() {
+                const row = document.getElementById('orangeRow');
+                row.innerHTML = '';
+                const leadArrow = document.createElement('span');
+                leadArrow.className = 'row-arrow orange';
+                leadArrow.textContent = '▶';
+                row.appendChild(leadArrow);
+                for (let i=0; i<11; i++) {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'cell-wrapper';
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    const val = state.orangeValues[i];
+                    const mult = state.orangeMultipliers[i];
+                    cell.textContent = val!==null ? val : '';
+                    if (val!==null) cell.classList.add('marked-orange');
+                    if (mult && val===null) {
+                        const badge = document.createElement('span');
+                        badge.className = 'multiplier-badge';
+                        badge.textContent = `×${mult}`;
+                        cell.appendChild(badge);
+                    }
+                    cell.addEventListener('click', ()=>handleOrangeClick(i));
+                    wrapper.appendChild(cell);
+                    const bonus = state.orangeBonuses[i];
+                    const bonusDiv = createCellBonusFromType(bonus ? bonus.type : null, bonus ? bonus.activated : false);
+                    wrapper.appendChild(bonusDiv);
+                    row.appendChild(wrapper);
+                    if (i < 10) {
+                        const div = document.createElement('div');
+                        div.className = 'divider invisible';
+                        row.appendChild(div);
+                    }
+                }
+            }
+
+            function renderPurple() {
+                const row = document.getElementById('purpleRow');
+                row.innerHTML = '';
+                const leadArrow = document.createElement('span');
+                leadArrow.className = 'row-arrow purple';
+                leadArrow.textContent = '▶';
+                row.appendChild(leadArrow);
+                for (let i=0; i<11; i++) {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'cell-wrapper';
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    const val = state.purpleValues[i];
+                    cell.textContent = val!==null ? val : '';
+                    if (val!==null) cell.classList.add('marked-purple');
+                    cell.addEventListener('click', ()=>handlePurpleClick(i));
+                    wrapper.appendChild(cell);
+                    const bonus = state.purpleBonuses[i];
+                    const bonusDiv = createCellBonusFromType(bonus ? bonus.type : null, bonus ? bonus.activated : false);
+                    wrapper.appendChild(bonusDiv);
+                    row.appendChild(wrapper);
+                    if (i < 10) {
+                        const div = document.createElement('div');
+                        div.className = 'purple-divider';
+                        div.textContent = '<';
+                        row.appendChild(div);
+                    }
+                }
+            }
+
+            function handleYellowClick(r,c) {
+                if (state.yellowMarked[r][c]) return;
+                if (state.pendingYellowX) {
+                    if (state.yellow[r][c]!==null && !state.yellowMarked[r][c]) {
+                        state.yellowMarked[r][c] = true;
+                        state.pendingYellowX = false;
+                        state.yellowExtraCell = true;
+                        renderAll();
+                    }
+                    return;
+                }
+                if (isPending()) return;
+                if (state.yellow[r][c]===null) return;
+                state.yellowMarked[r][c] = true;
+                renderAll();
+            }
+            function handleBlueClick(r,c) {
+                if (state.blueMarked[r][c]) return;
+                if (state.pendingBlueX) {
+                    if (state.blue[r][c]!==null && !state.blueMarked[r][c]) {
+                        state.blueMarked[r][c] = true;
+                        state.pendingBlueX = false;
+                        renderAll();
+                    }
+                    return;
+                }
+                if (isPending()) return;
+                if (state.blue[r][c]===null) return;
+                state.blueMarked[r][c] = true;
+                renderAll();
+            }
+            function handleGreenClick(i) {
+                if (state.pendingGreenX) {
+                    if (i < state.greenMarked.length && !state.greenMarked[i]) {
+                        state.greenMarked[i] = true;
+                        state.pendingGreenX = false;
+                        renderAll();
+                    }
+                    return;
+                }
+                if (isPending()) return;
+                if (state.greenMarked[i]) return;
+                if (i===0 || state.greenMarked[i-1]) {
+                    state.greenMarked[i] = true;
+                    renderAll();
+                }
+            }
+            function handleOrangeClick(i) {
+                if (isPending()) return;
+                if (state.orangeValues[i]!==null) return;
+                if (i===0 || state.orangeValues[i-1]!==null) {
+                    const num = parseInt(prompt(`Введите число 1–6 для ячейки ${i+1}:`));
+                    if (isNaN(num)||num<1||num>6) return;
+                    state.orangeValues[i] = num;
+                    renderAll();
+                }
+            }
+            function handlePurpleClick(i) {
+                if (isPending()) return;
+                if (state.purpleValues[i]!==null) return;
+                if (i===0 || state.purpleValues[i-1]!==null) {
+                    const prev = i>0 ? state.purpleValues[i-1] : null;
+                    const num = parseInt(prompt(`Введите число 1–6 для ячейки ${i+1}${prev&&prev!==6?` (>${prev})`:''}:`));
+                    if (isNaN(num)||num<1||num>6) return;
+                    if (prev && prev!==6 && num<=prev) { alert('Должно быть больше предыдущего (кроме случая после 6)'); return; }
+                    state.purpleValues[i] = num;
+                    renderAll();
+                }
+            }
+
+            function isPending() { return state.pendingYellowX || state.pendingBlueX || state.pendingGreenX; }
+
+            function checkAutoBonuses() {
+                for (let r=0;r<4;r++) if (!state.yellowRowBonusReceived[r] && state.yellow[r].every((v,c)=>v===null||state.yellowMarked[r][c])) activateYellowRowBonus(r);
+                for (let r=0;r<3;r++) if (!state.blueRowBonusReceived[r] && state.blue[r].every((v,c)=>v===null||state.blueMarked[r][c])) activateBlueRowBonus(r);
+                for (let c=0;c<4;c++) if (!state.blueColBonusReceived[c] && [0,1,2].every(r=>state.blue[r][c]===null||state.blueMarked[r][c])) activateBlueColBonus(c);
+                state.greenBonuses.forEach((b,i)=>{ if(b&&!b.activated&&state.greenMarked[i]) activateCellBonus('green',i,b); });
+                state.orangeBonuses.forEach((b,i)=>{ if(b&&!b.activated&&state.orangeValues[i]!==null) activateCellBonus('orange',i,b); });
+                state.purpleBonuses.forEach((b,i)=>{ if(b&&!b.activated&&state.purpleValues[i]!==null) activateCellBonus('purple',i,b); });
+            }
+
+            function activateCellBonus(color, index, bonus) {
+                if (bonus.activated) return;
+                bonus.activated = true;
+                switch(bonus.type) {
+                    case 'plus1': state.plus1Count++; break;
+                    case 'reroll': state.rerollCount++; break;
+                    case 'fox': state.foxes = Math.min(2, state.foxes+1); break;
+                    case 'blueX': state.blueExtraCell=true; state.pendingBlueX=true; break;
+                    case 'yellowX': state.yellowExtraCell=true; state.pendingYellowX=true; break;
+                    case 'greenX': state.pendingGreenX=true; break;
+                    case 'purple6': for(let i=0;i<state.purpleValues.length;i++) if(state.purpleValues[i]===null){state.purpleValues[i]=6; break;} break;
+                    case 'orange6': for(let i=0;i<state.orangeValues.length;i++) if(state.orangeValues[i]===null){state.orangeValues[i]=6; break;} break;
+                }
+                renderAll();
+            }
+
+            function activateYellowRowBonus(r) {
+                if (state.yellowRowBonusReceived[r]) return;
+                state.yellowRowBonusReceived[r]=true;
+                const t = ['blueX','orange4','greenX','fox'][r];
+                if (t==='blueX'){ state.blueExtraCell=true; state.pendingBlueX=true; }
+                else if (t==='orange4'){ for(let i=0;i<state.orangeValues.length;i++) if(state.orangeValues[i]===null){state.orangeValues[i]=4; break;} }
+                else if (t==='greenX'){ state.pendingGreenX=true; }
+                else if (t==='fox') state.foxes = Math.min(2, state.foxes+1);
+                renderAll();
+            }
+            function activateBlueRowBonus(r) {
+                if (state.blueRowBonusReceived[r]) return;
+                state.blueRowBonusReceived[r]=true;
+                const t = ['orange5','yellowX','fox'][r];
+                if (t==='orange5'){ for(let i=0;i<state.orangeValues.length;i++) if(state.orangeValues[i]===null){state.orangeValues[i]=5; break;} }
+                else if (t==='yellowX'){ state.yellowExtraCell=true; state.pendingYellowX=true; }
+                else if (t==='fox') state.foxes = Math.min(2, state.foxes+1);
+                renderAll();
+            }
+            function activateBlueColBonus(c) {
+                if (state.blueColBonusReceived[c]) return;
+                state.blueColBonusReceived[c]=true;
+                const t = ['reroll','greenX','purple6','plus1'][c];
+                if (t==='reroll') state.rerollCount++;
+                else if (t==='greenX'){ state.pendingGreenX=true; }
+                else if (t==='purple6'){ for(let i=0;i<state.purpleValues.length;i++) if(state.purpleValues[i]===null){state.purpleValues[i]=6; break;} }
+                else if (t==='plus1') state.plus1Count++;
+                renderAll();
+            }
+
+            function updateScores() {
+                document.getElementById('reroll-count').textContent = state.rerollCount;
+                document.getElementById('plus1-count').textContent = state.plus1Count;
+                document.getElementById('fox-count').textContent = state.foxes;
+                const yellowScore = (()=>{
+                    let s=0; const colV=[10,14,16,20];
+                    for(let c=0;c<4;c++) if([0,1,2,3].every(r=>state.yellow[r][c]===null||state.yellowMarked[r][c])) s+=colV[c];
+                    if([[0,0],[1,1],[2,2],[3,3]].every(([r,c])=>state.yellow[r][c]===null||state.yellowMarked[r][c])) s+=1;
+                    if(state.yellowExtraCell) s+=1;
+                    return s;
+                })();
+                const blueCount = getBlueCount();
+                const blueScore = scoreByTable(blueCount, defaultScoreTable);
+                const greenCount = state.greenMarked.filter(Boolean).length;
+                const greenScore = scoreByTable(greenCount, greenScoreTable);
+                let orangeScore=0; state.orangeValues.forEach((v,i)=>{ if(v!==null) orangeScore+= v*(state.orangeMultipliers[i]||1); });
+                let purpleScore=0; state.purpleValues.forEach(v=>{ if(v!==null) purpleScore+=v; });
+                const scores=[yellowScore,blueScore,greenScore,orangeScore,purpleScore];
+                const min=Math.min(...scores);
+                const foxBonus=state.foxes*min;
+                const total=yellowScore+blueScore+greenScore+orangeScore+purpleScore+foxBonus;
+                document.getElementById('score-yellow').textContent=yellowScore;
+                document.getElementById('score-blue').textContent=blueScore;
+                document.getElementById('score-green').textContent=greenScore;
+                document.getElementById('score-orange').textContent=orangeScore;
+                document.getElementById('score-purple').textContent=purpleScore;
+                document.getElementById('fox-bonus').textContent = `(×${min}=${foxBonus})`;
+                document.getElementById('totalScoreCounter').textContent = total;
+            }
+
+            function renderAll() {
+                renderYellow(); renderBlue(); renderGreen(); renderOrange(); renderPurple();
+                updateScores();
+                checkAutoBonuses();
+            }
+
+            function resetAll() {
+                state.yellowMarked = Array(4).fill().map(()=>Array(4).fill(false));
+                state.yellowRowBonusReceived=[false,false,false,false];
+                state.yellowDiagonalBonusReceived=false; state.yellowExtraCell=false;
+                state.blueMarked = Array(3).fill().map(()=>Array(4).fill(false));
+                state.blueRowBonusReceived=[false,false,false];
+                state.blueColBonusReceived=[false,false,false,false];
+                state.blueExtraCell=false; state.blueExtraMarked=false;
+                state.greenMarked = new Array(11).fill(false); state.greenExtra=0;
+                state.greenBonuses.forEach(b=>{if(b)b.activated=false;});
+                state.orangeValues = new Array(11).fill(null);
+                state.orangeBonuses.forEach(b=>{if(b)b.activated=false;});
+                state.purpleValues = new Array(11).fill(null);
+                state.purpleBonuses.forEach(b=>{if(b)b.activated=false;});
+                state.foxes=0; state.plus1Count=0; state.rerollCount=0;
+                state.pendingYellowX=false; state.pendingBlueX=false; state.pendingGreenX=false;
+                renderAll();
+            }
+
+            // --- Dice rolling ---
+            const diceColors = ['dice-yellow', 'dice-blue', 'dice-green', 'dice-orange', 'dice-purple', 'dice-white'];
+            const diceColorLabels = ['Жёлтый', 'Синий', 'Зелёный', 'Оранжевый', 'Фиолетовый', 'Белый'];
+
+            function rollDice() {
+                // generate random values 1-6
+                const results = diceColors.map((cls, i) => ({
+                    colorClass: cls,
+                    label: diceColorLabels[i],
+                    value: Math.floor(Math.random() * 6) + 1
+                }));
+                // sort by value ascending
+                results.sort((a, b) => a.value - b.value);
+                return results;
+            }
+
+            function renderDice(results) {
+                const container = document.getElementById('diceRow');
+                container.innerHTML = '';
+                for (const d of results) {
+                    const el = document.createElement('div');
+                    el.className = `dice ${d.colorClass}`;
+                    el.textContent = d.value;
+                    container.appendChild(el);
+                }
+            }
+
+            function doRoll() {
+                const btn = document.getElementById('rollBtn');
+                btn.disabled = true;
+                btn.textContent = '🎲 ...';
+                // shake animation
+                const els = document.querySelectorAll('#diceRow .dice');
+                els.forEach(el => el.classList.add('rolling'));
+                setTimeout(() => {
+                    const results = rollDice();
+                    renderDice(results);
+                    btn.disabled = false;
+                    btn.textContent = '🎲 Бросить';
+                }, 650);
+            }
+
+            document.getElementById('rollBtn').addEventListener('click', doRoll);
+            document.getElementById('resetBtn').addEventListener('click', resetAll);
+            renderAll();
+            // initial roll
+            doRoll();
+        })();
+    </script>
+</body>
+</html>
