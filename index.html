@@ -126,53 +126,20 @@
             background: #fef5d0; border-color: var(--yellow);
             color: var(--yellow); cursor: not-allowed; font-weight: 400; opacity: 0.6;
         }
-        .cell.pending-move4 {
-            box-shadow: 0 0 10px rgba(255,255,255,0.8);
-            animation: pulse-move4 1.2s infinite;
-        }
+        .cell.pending-yellow,
+        .cell.pending-blue,
+        .cell.pending-green,
+        .cell.pending-orange,
+        .cell.pending-purple,
+        .cell.pending-move4,
         .cell.pending-available {
-            box-shadow: 0 0 8px rgba(224,128,64,0.5);
-            animation: pulse 1.2s infinite;
+            border-color: #3a3a3a;
+            animation: pulse-active 1.2s infinite;
         }
-        .cell.pending-yellow { border-color: var(--yellow); animation: pulse-yellow 1.2s infinite; }
-        .cell.pending-blue { border-color: var(--blue); animation: pulse-blue 1.2s infinite; }
-        .cell.pending-green { border-color: var(--green); animation: pulse-green 1.2s infinite; }
-        .cell.pending-orange { border-color: var(--orange); animation: pulse-orange 1.2s infinite; }
-        .cell.pending-purple { border-color: var(--purple); animation: pulse-purple 1.2s infinite; }
-        @keyframes pulse-yellow {
-            0% { box-shadow: 0 0 6px rgba(255,217,61,0.5); }
-            50% { box-shadow: 0 0 18px rgba(255,217,61,1); }
-            100% { box-shadow: 0 0 6px rgba(255,217,61,0.5); }
-        }
-        @keyframes pulse-blue {
-            0% { box-shadow: 0 0 6px rgba(56,189,248,0.5); }
-            50% { box-shadow: 0 0 18px rgba(56,189,248,1); }
-            100% { box-shadow: 0 0 6px rgba(56,189,248,0.5); }
-        }
-        @keyframes pulse-green {
-            0% { box-shadow: 0 0 6px rgba(74,222,128,0.5); }
-            50% { box-shadow: 0 0 18px rgba(74,222,128,1); }
-            100% { box-shadow: 0 0 6px rgba(74,222,128,0.5); }
-        }
-        @keyframes pulse-orange {
-            0% { box-shadow: 0 0 6px rgba(251,146,60,0.5); }
-            50% { box-shadow: 0 0 18px rgba(251,146,60,1); }
-            100% { box-shadow: 0 0 6px rgba(251,146,60,0.5); }
-        }
-        @keyframes pulse-purple {
-            0% { box-shadow: 0 0 6px rgba(192,132,252,0.5); }
-            50% { box-shadow: 0 0 18px rgba(192,132,252,1); }
-            100% { box-shadow: 0 0 6px rgba(192,132,252,0.5); }
-        }
-        @keyframes pulse-move4 {
-            0% { box-shadow: 0 0 6px rgba(255,255,255,0.6); }
-            50% { box-shadow: 0 0 20px rgba(255,255,255,1); }
-            100% { box-shadow: 0 0 6px rgba(255,255,255,0.6); }
-        }
-        @keyframes pulse {
-            0% { box-shadow: 0 0 4px rgba(224,128,64,0.4); }
-            50% { box-shadow: 0 0 12px rgba(224,128,64,0.8); }
-            100% { box-shadow: 0 0 4px rgba(224,128,64,0.4); }
+        @keyframes pulse-active {
+            0% { box-shadow: 0 0 8px rgba(58,58,58,0.5); }
+            50% { box-shadow: 0 0 24px rgba(58,58,58,1); }
+            100% { box-shadow: 0 0 8px rgba(58,58,58,0.5); }
         }
         .cell:hover:not(.locked):not(.yellow-locked):not(.marked-yellow):not(.marked-blue):not(.marked-green):not(.marked-orange):not(.marked-purple) { border-color: #a09580; transform: translateY(-1px); }
         .cell:active:not(.locked):not(.yellow-locked):not(.marked-yellow):not(.marked-blue):not(.marked-green):not(.marked-orange):not(.marked-purple) { transform: scale(0.94); }
@@ -520,11 +487,11 @@
         }
         .second-slot.plus1-selectable {
             cursor: pointer;
-            box-shadow: 0 0 10px rgba(255,215,0,0.6);
+            box-shadow: 0 0 10px rgba(58,58,58,0.6);
         }
         .side-slot.plus1-selectable {
             cursor: pointer;
-            box-shadow: 0 0 10px rgba(255,215,0,0.6);
+            box-shadow: 0 0 10px rgba(58,58,58,0.6);
         }
         .second-slot.filled {
             background: var(--slot-color, #e3ded3);
@@ -571,8 +538,23 @@
 
         .die-wrapper.pending-selected {
             cursor: pointer;
-            box-shadow: 0 0 12px rgba(255,215,0,0.6);
+            transform: scale(1.1) !important;
+            box-shadow: 0 0 20px rgba(58,58,58,0.75);
             border-radius: 8px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            z-index: 10;
+        }
+        .second-slot.slot-selected {
+            transform: scale(1.15);
+        }
+        .side-slot.slot-selected {
+            transform: scale(1.2);
+        }
+        .slot-selected {
+            box-shadow: 0 0 18px rgba(58,58,58,0.85) !important;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            z-index: 5;
+            position: relative;
         }
 
         .particle {
@@ -736,8 +718,8 @@
             <div class="move-square" data-move="2"><div class="move-top">2</div><div class="move-bottom">+1</div></div>
             <div class="move-square" data-move="3"><div class="move-top">3</div><div class="move-bottom">🔄</div></div>
             <div class="move-square" data-move="4"><div class="move-top">4</div><div class="move-bottom">[X│6]</div></div>
-            <div class="move-square" data-move="5"><div class="move-top">5</div><div class="move-bottom">😊😊</div></div>
-            <div class="move-square" data-move="6"><div class="move-top">6</div><div class="move-bottom">😊/😊😊😊</div></div>
+            <div class="move-square" data-move="5"><div class="move-top">5</div><div class="move-bottom">😊</div></div>
+            <div class="move-square" data-move="6"><div class="move-top">6</div><div class="move-bottom">😊</div></div>
         </div>
 
         <div class="dice-area" id="diceArea">
@@ -1620,6 +1602,7 @@
 
             function clearTraySelectionStyles() {
                 document.querySelectorAll('.plus1-selectable').forEach(el => el.classList.remove('plus1-selectable'));
+                document.querySelectorAll('.slot-selected').forEach(el => el.classList.remove('slot-selected'));
                 document.querySelectorAll('.side-slot, .second-slot').forEach(el => {
                     el.style.cursor = 'default';
                     el.onclick = null;
@@ -1738,6 +1721,7 @@
                             if (!state.plus1Active) return;
                             state.plus1Active = false;
                             clearTraySelectionStyles();
+                            selector.classList.add('slot-selected');
                             pendingDie = {dieObj: null, colorName: d.color, value: d.value, isPlus1Reuse: true, plus1Source: {tray: d.tray, index: d.index}};
                             const valid = getValidTargets(d.color, d.value, []);
                             if (valid.length === 0) {
@@ -1877,6 +1861,7 @@
                     el.classList.remove('pending-yellow','pending-blue','pending-green','pending-orange','pending-purple','pending-available','pending-move4');
                 });
                 document.querySelectorAll('.die-wrapper.pending-selected').forEach(el=>el.classList.remove('pending-selected'));
+                document.querySelectorAll('.slot-selected').forEach(el=>el.classList.remove('slot-selected'));
             }
 
             function playDie(target) {
@@ -2317,6 +2302,7 @@
                                 const sideHasValid = sideTrayState.some(d => getValidTargets(getColorNameFromHex(COLOR_SET[COLOR_NAMES.indexOf(d.color)]), d.value, []).length > 0);
                                 // if side has valid, only side slots can be clicked (skip second tray)
                                 if (sideHasValid) return;
+                                el.classList.add('slot-selected');
                                 handlePostSimSlotClick(data.color, data.value);
                             }
                         };
@@ -2329,6 +2315,7 @@
                         if (data) {
                             el.onclick = function() {
                                 if (postSimPhase && !postSimUsed) {
+                                    el.classList.add('slot-selected');
                                     handlePostSimSlotClick(data.color, data.value);
                                 }
                             };
@@ -2340,7 +2327,13 @@
 
             function handlePostSimSlotClick(colorName, value) {
                 if (postSimUsed) return;
-                clearPending();
+                // Clear pending cell highlights but KEEP slot-selected on tray elements
+                pendingDie = null;
+                validCells = [];
+                document.querySelectorAll('.pending-yellow,.pending-blue,.pending-green,.pending-orange,.pending-purple,.pending-available,.pending-move4').forEach(el=>{
+                    el.classList.remove('pending-yellow','pending-blue','pending-green','pending-orange','pending-purple','pending-available','pending-move4');
+                });
+                document.querySelectorAll('.die-wrapper.pending-selected').forEach(el=>el.classList.remove('pending-selected'));
                 // create a virtual pending die (no DOM element)
                 pendingDie = {dieObj: null, colorName, value};
                 // find valid targets
@@ -2368,7 +2361,7 @@
                     }
                 }
                 if (valid.length === 0) {
-                    // no valid cells for this die, deselect
+                    // no valid cells for this die, deselect completely
                     clearPending();
                 }
             }
@@ -2427,6 +2420,8 @@
                             return;
                         }
                         clearPending();
+                        // Clear inline transform so CSS class can apply
+                        wrapper.style.transform = '';
                         // DON'T send smaller dice here; they go AFTER cell is applied
                         pendingDie = {dieObj, colorName, value: dieObj.value};
                         wrapper.classList.add('pending-selected');
@@ -2681,6 +2676,7 @@
                             if (!state.plus1Active) return;
                             state.plus1Active = false;
                             clearTraySelectionStyles();
+                            selector.classList.add('slot-selected');
                             // Store tray source info in pendingDie — ✕ will be set in playDie after placement
                             pendingDie = {dieObj: null, colorName: d.color, value: d.value, isPlus1Reuse: true, plus1Source: {tray: d.tray, index: d.index}};
                             // Find valid targets
