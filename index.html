@@ -2189,12 +2189,13 @@
                 }
             }
 
-            function helperPickValue(values) {
-                // get highest value where at least 2 dice are >= it
-                if (values.length < 2) return values.length>0 ? values[values.length-1] : 0;
+            function helperPickValue(values, minCount) {
+                // get highest value where at least minCount dice are >= it
+                const mc = minCount || 2;
+                if (values.length < mc) return values.length>0 ? values[values.length-1] : 0;
                 for (let i = values.length-1; i >= 0; i--) {
                     const v = values[i];
-                    if (values.filter(x => x >= v).length >= 2) return v;
+                    if (values.filter(x => x >= v).length >= mc) return v;
                 }
                 return values[values.length-1];
             }
@@ -2209,7 +2210,7 @@
                 // Round 1: roll 6 dice
                 const round1 = Array.from({length:6},()=>Math.floor(Math.random()*6)+1).sort((a,b)=>a-b);
                 // pick highest value where at least 2 dice are >= it
-                let pick1 = helperPickValue(round1);
+                let pick1 = helperPickValue(round1, 3);
                 const smaller1 = round1.filter(v => v < pick1);
                 // remove exactly one die with value=pick1
                 const round1Cp = [...round1];
@@ -2230,7 +2231,7 @@
 
                 // Round 2: reroll remaining (must leave at least 1 >= pick2)
                 const round2 = remaining1.map(()=>Math.floor(Math.random()*6)+1).sort((a,b)=>a-b);
-                let pick2 = round2.length > 0 ? helperPickValue(round2) : 0;
+                let pick2 = round2.length > 0 ? helperPickValue(round2, 2) : 0;
                 const smaller2 = round2.filter(v => v < pick2);
                 // remove exactly one die with value=pick2
                 const round2Cp = [...round2];
