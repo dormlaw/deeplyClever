@@ -126,6 +126,10 @@
             background: #fef5d0; border-color: var(--yellow);
             color: var(--yellow); cursor: not-allowed; font-weight: 400; opacity: 0.6;
         }
+        .cell.pending-move4 {
+            box-shadow: 0 0 10px rgba(255,255,255,0.8);
+            animation: pulse-move4 1.2s infinite;
+        }
         .cell.pending-available {
             box-shadow: 0 0 8px rgba(224,128,64,0.5);
             animation: pulse 1.2s infinite;
@@ -159,6 +163,11 @@
             0% { box-shadow: 0 0 6px rgba(192,132,252,0.5); }
             50% { box-shadow: 0 0 18px rgba(192,132,252,1); }
             100% { box-shadow: 0 0 6px rgba(192,132,252,0.5); }
+        }
+        @keyframes pulse-move4 {
+            0% { box-shadow: 0 0 6px rgba(255,255,255,0.6); }
+            50% { box-shadow: 0 0 20px rgba(255,255,255,1); }
+            100% { box-shadow: 0 0 6px rgba(255,255,255,0.6); }
         }
         @keyframes pulse {
             0% { box-shadow: 0 0 4px rgba(224,128,64,0.4); }
@@ -471,6 +480,7 @@
         }
         .action-btn:hover { background: #d5cec0; }
         .action-btn:active { transform: scale(0.95); }
+        .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
         /* второй лоток (под основным, горизонтально) */
         .second-tray {
@@ -492,6 +502,29 @@
             display: flex; align-items: center; justify-content: center;
             font-weight: 600; font-size: 0.8rem; color: #8a7a5c;
             transition: 0.15s;
+            position: relative;
+        }
+        .second-slot.plus1-used::after,
+        .side-slot.plus1-used::after {
+            content: '✕';
+            position: absolute;
+            top: -5px; right: -5px;
+            font-size: 13px; font-weight: 900;
+            color: #000;
+            background: rgba(255,255,255,0.85);
+            border-radius: 50%;
+            width: 18px; height: 18px;
+            display: flex; align-items: center; justify-content: center;
+            line-height: 1;
+            z-index: 5;
+        }
+        .second-slot.plus1-selectable {
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255,215,0,0.6);
+        }
+        .side-slot.plus1-selectable {
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255,215,0,0.6);
         }
         .second-slot.filled {
             background: var(--slot-color, #e3ded3);
@@ -533,6 +566,7 @@
             border: 1.5px solid #d0cabc;
             display: flex; align-items: center; justify-content: center;
             font-weight: 600; font-size: 0.65rem; color: #8a7a5c;
+            position: relative;
         }
 
         .die-wrapper.pending-selected {
@@ -570,6 +604,102 @@
             margin-top: -18px;
         }
 
+        .move-counter-bar {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+        .move-square {
+            width: 44px; height: 50px;
+            border-radius: 8px;
+            background: #e3dedd;
+            border: 2px solid #d0cabc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.4;
+            transition: 0.2s ease;
+        }
+        .move-square.active {
+            opacity: 1;
+            background: #FFD93D;
+            border-color: #f0c000;
+            box-shadow: 0 0 10px rgba(255,217,61,0.6);
+        }
+        .move-top {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #4a4035;
+            line-height: 1;
+        }
+        .move-square.active .move-top {
+            color: #3a2f1f;
+        }
+        .move-bottom {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        /* overlay / modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal-box {
+            background: #fdfaf3;
+            border-radius: 16px;
+            padding: 24px 32px;
+            max-width: 380px;
+            width: 90%;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        .modal-box h2 {
+            font-size: 1.4rem;
+            margin-bottom: 16px;
+            color: #3a2f1f;
+        }
+        .modal-score-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 1rem;
+            font-weight: 600;
+            border-bottom: 1px solid #e8e0d5;
+        }
+        .modal-score-row:last-of-type {
+            border-bottom: none;
+        }
+        .modal-score-row.total {
+            font-size: 1.2rem;
+            color: #3a2f1f;
+            border-top: 2px solid #3a2f1f;
+            padding-top: 10px;
+            margin-top: 6px;
+        }
+        .modal-btn {
+            margin-top: 16px;
+            background: #3a2f1f;
+            color: #fff;
+            border: none;
+            padding: 8px 28px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        .modal-btn:hover { background: #5c4f3a; }
+
         /* пара кубиков для синего блока (первая ячейка) */
         .blue-dice-pair {
             display: flex; align-items: center; gap: 2px;
@@ -598,6 +728,16 @@
             <div class="counter-item">➕ +1 кубик: <strong id="plus1-count">0</strong></div>
             <div class="counter-item">🦊 Лисы: <span id="fox-count">0</span> <span id="fox-bonus">(×0=0)</span></div>
             <div class="counter-item total-score-item">🏆 <strong id="totalScoreCounter">0</strong></div>
+        </div>
+
+        <!-- Move counter -->
+        <div class="move-counter-bar" id="moveCounterBar">
+            <div class="move-square" data-move="1"><div class="move-top">1</div><div class="move-bottom">🔄</div></div>
+            <div class="move-square" data-move="2"><div class="move-top">2</div><div class="move-bottom">+1</div></div>
+            <div class="move-square" data-move="3"><div class="move-top">3</div><div class="move-bottom">🔄</div></div>
+            <div class="move-square" data-move="4"><div class="move-top">4</div><div class="move-bottom">[X│6]</div></div>
+            <div class="move-square" data-move="5"><div class="move-top">5</div><div class="move-bottom">😊😊</div></div>
+            <div class="move-square" data-move="6"><div class="move-top">6</div><div class="move-bottom">😊/😊😊😊</div></div>
         </div>
 
         <div class="dice-area" id="diceArea">
@@ -657,7 +797,26 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal overlay for game end -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-box">
+            <h2>🎯 Игра окончена</h2>
+            <div id="modalScores"></div>
+            <div style="display:flex; gap:10px; justify-content:center; margin-top:16px;">
+                <button class="modal-btn" id="modalOkBtn">OK</button>
+                <button class="modal-btn" id="modalResetBtn" style="background:#059669;">🔄 Заново</button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // сама игра
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalScores = document.getElementById('modalScores');
+        document.getElementById('modalOkBtn').addEventListener('click', function() {
+            modalOverlay.classList.remove('show');
+        });
         (function() {
             const state = {
                 yellow: [[3,6,5,null],[2,1,null,5],[1,null,2,4],[null,3,4,6]],
@@ -682,6 +841,13 @@
                 foxes:0, plus1Count:0, rerollCount:0,
                 pendingYellowX: false, pendingBlueX: false,
                 pendingGreenX: false,
+                plus1UsedDies: [], // array of {tray:'second'|'side', index:number} — dice exhausted by +1
+                plus1Active: false, // is +1 selection mode active
+                moveCounter: 0, // 0 = no moves done yet
+                gameOver: false,
+                move4BonusPending: false,
+                move4BonusUsed: false,
+                suppressMoveIncrement: false,
             };
 
             const greenScoreTable = [0,1,3,6,10,15,21,28,36,45,55,66];
@@ -974,7 +1140,6 @@
                     cell.className = 'cell';
                     cell.innerHTML = `≥${i<greenReqValues.length?greenReqValues[i]:'?'}`;
                     if (i<state.greenMarked.length && state.greenMarked[i]) cell.classList.add('marked-green');
-                    else if (state.pendingGreenX) cell.classList.add('pending-green');
                     cell.addEventListener('click', ()=>handleGreenClick(i));
                     wrapper.appendChild(cell);
                     const bonus = (i<state.greenBonuses.length)?state.greenBonuses[i]:null;
@@ -1070,11 +1235,29 @@
                 return false;
             }
 
+            function finalizeMove4() {
+                state.move4BonusPending = false;
+                clearMove4Highlights();
+                renderAll();
+                updateRollButton();
+                // continue normal 4th move — roll dice without incrementing counter
+                state.suppressMoveIncrement = true;
+                rollDice();
+            }
+
             function handleYellowClick(r,c) {
                 if (state.yellowMarked[r][c]) return;
+                // Move 4 bonus
+                if (state.move4BonusPending) {
+                    if (applyMove4ToCell('yellow', r, c)) {
+                        finalizeMove4();
+                    }
+                    return;
+                }
                 // check pending die target first
                 if (pendingDie) {
                     if (checkPendingCellTarget('yellow',r,c,undefined)) return;
+                    if (pendingDie.isPlus1Reuse) { resetPlus1SelectionMode(); return; }
                     clearPending();
                     return;
                 }
@@ -1084,6 +1267,7 @@
                         state.pendingYellowX = false;
                         state.yellowExtraCell = true;
                         renderAll();
+                        updateRollButton();
                     }
                     return;
                 }
@@ -1091,8 +1275,16 @@
             }
             function handleBlueClick(r,c) {
                 if (state.blueMarked[r][c]) return;
+                // Move 4 bonus
+                if (state.move4BonusPending) {
+                    if (applyMove4ToCell('blue', r, c)) {
+                        finalizeMove4();
+                    }
+                    return;
+                }
                 if (pendingDie) {
                     if (checkPendingCellTarget('blue',r,c,undefined)) return;
+                    if (pendingDie.isPlus1Reuse) { resetPlus1SelectionMode(); return; }
                     clearPending();
                     return;
                 }
@@ -1101,6 +1293,7 @@
                         state.blueMarked[r][c] = true;
                         state.pendingBlueX = false;
                         renderAll();
+                        updateRollButton();
                     }
                     return;
                 }
@@ -1108,44 +1301,61 @@
             }
             function handleGreenClick(i) {
                 if (state.greenMarked[i]) return;
-                if (pendingDie) {
-                    if (checkPendingCellTarget('green',undefined,undefined,i)) return;
-                    clearPending();
+                if (state.move4BonusPending) {
+                    if (applyMove4ToCell('green', undefined, undefined, i)) {
+                        finalizeMove4();
+                    }
                     return;
                 }
-                if (state.pendingGreenX) {
-                    if (i < state.greenMarked.length && !state.greenMarked[i]) {
-                        state.greenMarked[i] = true;
-                        state.pendingGreenX = false;
-                        renderAll();
-                    }
+                if (pendingDie) {
+                    if (checkPendingCellTarget('green',undefined,undefined,i)) return;
+                    if (pendingDie.isPlus1Reuse) { resetPlus1SelectionMode(); return; }
+                    clearPending();
                     return;
                 }
                 // cells only clickable when pendingDie is set
             }
             function handleOrangeClick(i) {
+                if (state.move4BonusPending) {
+                    if (applyMove4ToCell('orange', undefined, undefined, i)) {
+                        finalizeMove4();
+                    }
+                    return;
+                }
                 if (pendingDie) {
                     if (checkPendingCellTarget('orange',undefined,undefined,i)) return;
+                    if (pendingDie.isPlus1Reuse) { resetPlus1SelectionMode(); return; }
                     clearPending();
                     return;
                 }
                 // cells only clickable when pendingDie is set
             }
             function handlePurpleClick(i) {
+                if (state.move4BonusPending) {
+                    if (applyMove4ToCell('purple', undefined, undefined, i)) {
+                        finalizeMove4();
+                    }
+                    return;
+                }
                 if (pendingDie) {
                     if (checkPendingCellTarget('purple',undefined,undefined,i)) return;
+                    if (pendingDie.isPlus1Reuse) { resetPlus1SelectionMode(); return; }
                     clearPending();
                     return;
                 }
                 // cells only clickable when pendingDie is set
             }
 
-            function isPending() { return state.pendingYellowX || state.pendingBlueX || state.pendingGreenX; }
+            function isPending() { return state.pendingYellowX || state.pendingBlueX; }
 
             function checkAutoBonuses() {
                 for (let r=0;r<4;r++) if (!state.yellowRowBonusReceived[r] && state.yellow[r].every((v,c)=>v===null||state.yellowMarked[r][c])) activateYellowRowBonus(r);
                 for (let r=0;r<3;r++) if (!state.blueRowBonusReceived[r] && state.blue[r].every((v,c)=>v===null||state.blueMarked[r][c])) activateBlueRowBonus(r);
                 for (let c=0;c<4;c++) if (!state.blueColBonusReceived[c] && [0,1,2].every(r=>state.blue[r][c]===null||state.blueMarked[r][c])) activateBlueColBonus(c);
+                if (!state.yellowDiagonalBonusReceived && [[0,0],[1,1],[2,2],[3,3]].every(([r,c])=>state.yellow[r][c]===null||state.yellowMarked[r][c])) {
+                    state.yellowDiagonalBonusReceived = true;
+                    state.plus1Count++;
+                }
                 state.greenBonuses.forEach((b,i)=>{ if(b&&!b.activated&&state.greenMarked[i]) activateCellBonus('green',i,b); });
                 state.orangeBonuses.forEach((b,i)=>{ if(b&&!b.activated&&state.orangeValues[i]!==null) activateCellBonus('orange',i,b); });
                 state.purpleBonuses.forEach((b,i)=>{ if(b&&!b.activated&&state.purpleValues[i]!==null) activateCellBonus('purple',i,b); });
@@ -1160,7 +1370,7 @@
                     case 'fox': state.foxes = Math.min(2, state.foxes+1); break;
                     case 'blueX': state.blueExtraCell=true; state.pendingBlueX=true; break;
                     case 'yellowX': state.yellowExtraCell=true; state.pendingYellowX=true; break;
-                    case 'greenX': state.pendingGreenX=true; break;
+                    case 'greenX': for(let i=0;i<state.greenMarked.length;i++) if(!state.greenMarked[i]){state.greenMarked[i]=true; break;} break;
                     case 'purple6': for(let i=0;i<state.purpleValues.length;i++) if(state.purpleValues[i]===null){state.purpleValues[i]=6; break;} break;
                     case 'orange6': for(let i=0;i<state.orangeValues.length;i++) if(state.orangeValues[i]===null){state.orangeValues[i]=6; break;} break;
                 }
@@ -1173,7 +1383,7 @@
                 const t = ['blueX','orange4','greenX','fox'][r];
                 if (t==='blueX'){ state.blueExtraCell=true; state.pendingBlueX=true; }
                 else if (t==='orange4'){ for(let i=0;i<state.orangeValues.length;i++) if(state.orangeValues[i]===null){state.orangeValues[i]=4; break;} }
-                else if (t==='greenX'){ state.pendingGreenX=true; }
+                else if (t==='greenX'){ for(let i=0;i<state.greenMarked.length;i++) if(!state.greenMarked[i]){state.greenMarked[i]=true; break;} }
                 else if (t==='fox') state.foxes = Math.min(2, state.foxes+1);
                 renderAll();
             }
@@ -1191,7 +1401,7 @@
                 state.blueColBonusReceived[c]=true;
                 const t = ['reroll','greenX','purple6','plus1'][c];
                 if (t==='reroll') state.rerollCount++;
-                else if (t==='greenX'){ state.pendingGreenX=true; }
+                else if (t==='greenX'){ for(let i=0;i<state.greenMarked.length;i++) if(!state.greenMarked[i]){state.greenMarked[i]=true; break;} }
                 else if (t==='purple6'){ for(let i=0;i<state.purpleValues.length;i++) if(state.purpleValues[i]===null){state.purpleValues[i]=6; break;} }
                 else if (t==='plus1') state.plus1Count++;
                 renderAll();
@@ -1204,7 +1414,6 @@
                 const yellowScore = (()=>{
                     let s=0; const colV=[10,14,16,20];
                     for(let c=0;c<4;c++) if([0,1,2,3].every(r=>state.yellow[r][c]===null||state.yellowMarked[r][c])) s+=colV[c];
-                    if([[0,0],[1,1],[2,2],[3,3]].every(([r,c])=>state.yellow[r][c]===null||state.yellowMarked[r][c])) s+=1;
                     if(state.yellowExtraCell) s+=1;
                     return s;
                 })();
@@ -1227,13 +1436,80 @@
                 document.getElementById('totalScoreCounter').textContent = total;
             }
 
+            function renderMoveCounter() {
+                const squares = document.querySelectorAll('.move-square');
+                squares.forEach((sq, i) => {
+                    if (i < state.moveCounter) {
+                        sq.classList.add('active');
+                    } else {
+                        sq.classList.remove('active');
+                    }
+                });
+            }
+
             function renderAll() {
                 renderYellow(); renderBlue(); renderGreen(); renderOrange(); renderPurple();
                 updateScores();
                 checkAutoBonuses();
+                renderMoveCounter();
             }
 
+            function showEndModal() {
+                const yellowScore = parseInt(document.getElementById('score-yellow').textContent);
+                const blueScore = parseInt(document.getElementById('score-blue').textContent);
+                const greenScore = parseInt(document.getElementById('score-green').textContent);
+                const orangeScore = parseInt(document.getElementById('score-orange').textContent);
+                const purpleScore = parseInt(document.getElementById('score-purple').textContent);
+                const foxCount = state.foxes;
+                const foxBonusText = document.getElementById('fox-bonus').textContent;
+                const totalScore = parseInt(document.getElementById('totalScoreCounter').textContent);
+                modalScores.innerHTML =
+                    '<div class="modal-score-row"><span>🟡 Жёлтый</span><span>' + yellowScore + '</span></div>' +
+                    '<div class="modal-score-row"><span>🔵 Синий</span><span>' + blueScore + '</span></div>' +
+                    '<div class="modal-score-row"><span>🟢 Зелёный</span><span>' + greenScore + '</span></div>' +
+                    '<div class="modal-score-row"><span>🟠 Оранжевый</span><span>' + orangeScore + '</span></div>' +
+                    '<div class="modal-score-row"><span>🟣 Фиолетовый</span><span>' + purpleScore + '</span></div>' +
+                    '<div class="modal-score-row"><span>🦊 Лисы (' + foxCount + ' шт.)</span><span>' + foxBonusText.replace('(','').replace(')','') + '</span></div>' +
+                    '<div class="modal-score-row total"><span>🏆 Итого</span><span>' + totalScore + '</span></div>';
+                modalOverlay.classList.add('show');
+            }
+
+            document.getElementById('modalResetBtn').addEventListener('click', function() {
+                modalOverlay.classList.remove('show');
+                resetAll();
+            });
+
             function resetAll() {
+                // clear trays and dice
+                secondTrayState = [null, null, null];
+                sideTrayState = [];
+                currentDice = [];
+                postSimPhase = false;
+                postSimUsed = false;
+                animating = false;
+                activeAnims = [];
+                state.suppressMoveIncrement = false;
+                state.move4BonusUsed = false;
+                clearPending();
+                clearMove4Highlights();
+                clearTraySelectionStyles();
+                document.getElementById('diceRow3d').innerHTML = '';
+                // reset second tray visuals
+                document.querySelectorAll('.second-slot').forEach((slot, i) => {
+                    slot.classList.remove('filled', 'plus1-used');
+                    slot.style.removeProperty('--slot-color');
+                    slot.style.cursor = 'default';
+                    slot.onclick = null;
+                    slot.textContent = i+1;
+                });
+                document.querySelectorAll('.side-slot').forEach(slot => {
+                    slot.classList.remove('plus1-used');
+                    slot.textContent = '';
+                    slot.style.background = '#e3ded3';
+                    slot.style.cursor = 'default';
+                    slot.onclick = null;
+                });
+
                 state.yellowMarked = Array(4).fill().map(()=>Array(4).fill(false));
                 state.yellowRowBonusReceived=[false,false,false,false];
                 state.yellowDiagonalBonusReceived=false; state.yellowExtraCell=false;
@@ -1248,7 +1524,12 @@
                 state.purpleValues = new Array(11).fill(null);
                 state.purpleBonuses.forEach(b=>{if(b)b.activated=false;});
                 state.foxes=0; state.plus1Count=0; state.rerollCount=0;
-                state.pendingYellowX=false; state.pendingBlueX=false; state.pendingGreenX=false;
+                state.pendingYellowX=false; state.pendingBlueX=false;
+                state.plus1UsedDies = [];
+                state.plus1Active = false;
+                state.moveCounter = 0;
+                state.gameOver = false;
+                state.move4BonusPending = false;
                 renderAll();
             }
 
@@ -1337,12 +1618,263 @@
             let postSimPhase=false;
             let postSimUsed=false;
 
+            function clearTraySelectionStyles() {
+                document.querySelectorAll('.plus1-selectable').forEach(el => el.classList.remove('plus1-selectable'));
+                document.querySelectorAll('.side-slot, .second-slot').forEach(el => {
+                    el.style.cursor = 'default';
+                    el.onclick = null;
+                });
+            }
+
+            function renderTrays() {
+                const slots = document.querySelectorAll('.second-slot');
+                slots.forEach((slot, i) => {
+                    const data = secondTrayState[i];
+                    if (data) {
+                        slot.classList.add('filled');
+                        slot.classList.remove('plus1-used');
+                        const colorIdx = COLOR_NAMES.indexOf(data.color);
+                        const hex = colorIdx>=0 ? COLOR_SET[colorIdx] : '#ccc';
+                        slot.style.setProperty('--slot-color', hex);
+                        slot.innerHTML = buildMiniPipHTML(data.value);
+                        // check if this die is marked as used by +1
+                        if (state.plus1UsedDies.some(d => d.tray === 'second' && d.index === i)) {
+                            slot.classList.add('plus1-used');
+                        }
+                    } else {
+                        slot.classList.remove('filled');
+                        slot.style.removeProperty('--slot-color');
+                        slot.textContent = i+1;
+                        slot.classList.remove('plus1-used');
+                    }
+                });
+                const sideSlots = document.querySelectorAll('.side-slot');
+                sideSlots.forEach((slot, i) => {
+                    slot.classList.remove('plus1-used');
+                    if (i < sideTrayState.length) {
+                        const data = sideTrayState[i];
+                        const colorIdx = COLOR_NAMES.indexOf(data.color);
+                        const hex = colorIdx>=0 ? COLOR_SET[colorIdx] : '#ccc';
+                        slot.style.background = hex;
+                        slot.innerHTML = buildMiniPipHTML(data.value);
+                        slot.style.display = 'grid';
+                        slot.style.gridTemplateColumns = '1fr 1fr 1fr';
+                        slot.style.gridTemplateRows = '1fr 1fr 1fr';
+                        slot.style.padding = '2px';
+                        if (state.plus1UsedDies.some(d => d.tray === 'side' && d.index === i)) {
+                            slot.classList.add('plus1-used');
+                        }
+                    } else {
+                        slot.textContent = '';
+                        slot.style.background = '#e3ded3';
+                        slot.style.display = '';
+                        slot.style.gridTemplateColumns = '';
+                        slot.style.gridTemplateRows = '';
+                        slot.style.padding = '';
+                    }
+                });
+            }
+
+            function updatePlus1Button() {
+                const btn = document.getElementById('plus1Btn');
+                const secondFull = secondTrayState.every(s => s !== null);
+                const mainEmpty = currentDice.length === 0;
+                const mainHasNoValid = currentDice.length > 0 && !anyDieHasValidTarget();
+                // canAdvance: "Дальше" is shown — player has no more moves
+                const canAdvance = !postSimPhase && !postSimUsed && (secondFull || mainEmpty || mainHasNoValid);
+                // +1 is usable when "Дальше" is shown OR after post-sim die was placed
+                const canUseAfterPostSim = state.plus1Count > 0 && !animating && !isPending() && postSimUsed;
+                const canUseOnAdvance = state.plus1Count > 0 && !animating && !isPending() && canAdvance;
+                const usable = canUseAfterPostSim || canUseOnAdvance;
+                
+                // Check there's at least one die in trays that's not already in plus1UsedDies
+                const allTrayDice = [
+                    ...secondTrayState.filter((s, i) => s !== null && !state.plus1UsedDies.some(d => d.tray === 'second' && d.index === i)),
+                    ...sideTrayState.filter((s, i) => s !== null && !state.plus1UsedDies.some(d => d.tray === 'side' && d.index === i))
+                ];
+                const hasAvailableDice = allTrayDice.length > 0;
+                
+                const disabled = !usable || !hasAvailableDice || state.plus1Active;
+                btn.disabled = disabled;
+                if (disabled) {
+                    btn.style.background = '#e5dfd3';
+                    btn.style.color = '#5c5344';
+                    btn.style.border = '1.5px solid #d5cec0';
+                    btn.style.opacity = '0.5';
+                } else {
+                    btn.style.background = '#3a2f1f';
+                    btn.style.color = '#fff';
+                    btn.style.border = 'none';
+                    btn.style.opacity = '1';
+                }
+            }
+
+            function resetPlus1SelectionMode() {
+                // Called when +1 player clicks a wrong cell — go back to picking a die
+                // Clear pending styles from cells
+                document.querySelectorAll('.pending-yellow,.pending-blue,.pending-green,.pending-orange,.pending-purple,.pending-available').forEach(el=>{
+                    el.classList.remove('pending-yellow','pending-blue','pending-green','pending-orange','pending-purple','pending-available');
+                });
+                pendingDie = null;
+                validCells = [];
+                state.plus1Active = true;
+                // Highlight all still-available dice
+                clearTraySelectionStyles();
+                const availableSecond = secondTrayState
+                    .map((s, i) => s !== null && !state.plus1UsedDies.some(d => d.tray === 'second' && d.index === i) ? {tray:'second', index:i, color:s.color, value:s.value} : null)
+                    .filter(x => x !== null);
+                const availableSide = sideTrayState
+                    .map((s, i) => s !== null && !state.plus1UsedDies.some(d => d.tray === 'side' && d.index === i) ? {tray:'side', index:i, color:s.color, value:s.value} : null)
+                    .filter(x => x !== null);
+                const allAvailable = [...availableSecond, ...availableSide];
+                allAvailable.forEach(d => {
+                    const selector = d.tray === 'second' 
+                        ? document.querySelectorAll('.second-slot')[d.index]
+                        : document.querySelectorAll('.side-slot')[d.index];
+                    if (selector) {
+                        selector.classList.add('plus1-selectable');
+                        selector.style.cursor = 'pointer';
+                        selector.onclick = function() {
+                            if (!state.plus1Active) return;
+                            state.plus1Active = false;
+                            clearTraySelectionStyles();
+                            pendingDie = {dieObj: null, colorName: d.color, value: d.value, isPlus1Reuse: true, plus1Source: {tray: d.tray, index: d.index}};
+                            const valid = getValidTargets(d.color, d.value, []);
+                            if (valid.length === 0) {
+                                state.plus1Count++;
+                                document.getElementById('plus1-count').textContent = state.plus1Count;
+                                clearPending();
+                                renderTrays();
+                                updatePlus1Button();
+                                return;
+                            }
+                            validCells = valid;
+                            for (const t of valid) {
+                                const pendingClass = 'pending-'+t.section;
+                                if (t.section==='yellow' && t.row!==undefined && t.col!==undefined) {
+                                    const cells = document.querySelectorAll('#yellowGridContainer .cell');
+                                    const idx = t.row*4 + t.col;
+                                    if (cells[idx]) cells[idx].classList.add(pendingClass);
+                                } else if (t.section==='blue' && t.row!==undefined && t.col!==undefined) {
+                                    const cells = document.querySelectorAll('#blueGridContainer .cell');
+                                    const idx = t.row*4 + t.col;
+                                    if (cells[idx]) cells[idx].classList.add(pendingClass);
+                                } else if (t.section==='green' && t.index!==undefined) {
+                                    const cells = document.querySelectorAll('#greenRow .cell');
+                                    if (cells[t.index]) cells[t.index].classList.add(pendingClass);
+                                } else if (t.section==='orange' && t.index!==undefined) {
+                                    const cells = document.querySelectorAll('#orangeRow .cell');
+                                    if (cells[t.index]) cells[t.index].classList.add(pendingClass);
+                                } else if (t.section==='purple' && t.index!==undefined) {
+                                    const cells = document.querySelectorAll('#purpleRow .cell');
+                                    if (cells[t.index]) cells[t.index].classList.add(pendingClass);
+                                }
+                            }
+                            updatePlus1Button();
+                        };
+                    }
+                });
+            }
+
+            function clearMove4Highlights() {
+                document.querySelectorAll('.pending-move4').forEach(el => el.classList.remove('pending-move4'));
+            }
+
+            function getFirstAvailableGreen() {
+                for (let i = 0; i < state.greenMarked.length; i++) {
+                    if (!state.greenMarked[i]) return i;
+                }
+                return -1;
+            }
+            function getFirstAvailableOrange() {
+                for (let i = 0; i < state.orangeValues.length; i++) {
+                    if (state.orangeValues[i] === null) return i;
+                }
+                return -1;
+            }
+            function getFirstAvailablePurple() {
+                for (let i = 0; i < state.purpleValues.length; i++) {
+                    if (state.purpleValues[i] === null) return i;
+                }
+                return -1;
+            }
+
+            function highlightMove4Cells() {
+                clearMove4Highlights();
+                // yellow: all unmarked cells
+                const yellowCells = document.querySelectorAll('#yellowGridContainer .cell');
+                yellowCells.forEach((cell, idx) => {
+                    const r = Math.floor(idx / 4);
+                    const c = idx % 4;
+                    if (state.yellow[r][c] !== null && !state.yellowMarked[r][c]) {
+                        cell.classList.add('pending-move4');
+                    }
+                });
+                // blue: all unmarked cells
+                const blueCells = document.querySelectorAll('#blueGridContainer .cell');
+                blueCells.forEach((cell, idx) => {
+                    const r = Math.floor(idx / 4);
+                    const c = idx % 4;
+                    if (state.blue[r][c] !== null && !state.blueMarked[r][c]) {
+                        cell.classList.add('pending-move4');
+                    }
+                });
+                // green: first available
+                const gIdx = getFirstAvailableGreen();
+                if (gIdx >= 0) {
+                    const greenCells = document.querySelectorAll('#greenRow .cell');
+                    if (greenCells[gIdx]) greenCells[gIdx].classList.add('pending-move4');
+                }
+                // orange: first available
+                const oIdx = getFirstAvailableOrange();
+                if (oIdx >= 0) {
+                    const orangeCells = document.querySelectorAll('#orangeRow .cell');
+                    if (orangeCells[oIdx]) orangeCells[oIdx].classList.add('pending-move4');
+                }
+                // purple: first available
+                const pIdx = getFirstAvailablePurple();
+                if (pIdx >= 0) {
+                    const purpleCells = document.querySelectorAll('#purpleRow .cell');
+                    if (purpleCells[pIdx]) purpleCells[pIdx].classList.add('pending-move4');
+                }
+            }
+
+            function applyMove4ToCell(section, row, col, index) {
+                if (section === 'yellow' && row !== undefined && col !== undefined) {
+                    if (state.yellow[row][col] !== null && !state.yellowMarked[row][col]) {
+                        state.yellowMarked[row][col] = true;
+                        return true;
+                    }
+                } else if (section === 'blue' && row !== undefined && col !== undefined) {
+                    if (state.blue[row][col] !== null && !state.blueMarked[row][col]) {
+                        state.blueMarked[row][col] = true;
+                        return true;
+                    }
+                } else if (section === 'green' && index !== undefined) {
+                    if (!state.greenMarked[index]) {
+                        state.greenMarked[index] = true;
+                        return true;
+                    }
+                } else if (section === 'orange' && index !== undefined) {
+                    if (state.orangeValues[index] === null) {
+                        state.orangeValues[index] = 6;
+                        return true;
+                    }
+                } else if (section === 'purple' && index !== undefined) {
+                    if (state.purpleValues[index] === null) {
+                        state.purpleValues[index] = 6;
+                        return true;
+                    }
+                }
+                return false;
+            }
+
             function clearPending() {
                 pendingDie=null;
                 validCells=[];
                 // remove pending classes from all cells
-                document.querySelectorAll('.pending-yellow,.pending-blue,.pending-green,.pending-orange,.pending-purple,.pending-available').forEach(el=>{
-                    el.classList.remove('pending-yellow','pending-blue','pending-green','pending-orange','pending-purple','pending-available');
+                document.querySelectorAll('.pending-yellow,.pending-blue,.pending-green,.pending-orange,.pending-purple,.pending-available,.pending-move4').forEach(el=>{
+                    el.classList.remove('pending-yellow','pending-blue','pending-green','pending-orange','pending-purple','pending-available','pending-move4');
                 });
                 document.querySelectorAll('.die-wrapper.pending-selected').forEach(el=>el.classList.remove('pending-selected'));
             }
@@ -1352,6 +1884,7 @@
                 const {section,row,col,index} = target;
                 const colorName = pendingDie.colorName;
                 const value = pendingDie.value;
+                const isPlus1Reuse = pendingDie.isPlus1Reuse || false;
 
                 // mark the cell
                 switch(section) {
@@ -1372,6 +1905,24 @@
                         break;
                 }
 
+                if (isPlus1Reuse) {
+                    // +1 reuse: do NOT touch trays, currentDice, or sendSmallerToSideTray
+                    // The die stays in the tray — mark with ✕ now that it was successfully placed
+                    const source = pendingDie.plus1Source;
+                    if (source) {
+                        state.plus1UsedDies.push({tray: source.tray, index: source.index});
+                    }
+                    clearPending();
+                    state.plus1Active = false;
+                    clearTraySelectionStyles();
+                    renderAll();
+                    renderTrays();
+                    updateScores();
+                    updateRollButton();
+                    updatePlus1Button();
+                    return;
+                }
+
                 if (postSimPhase) {
                     // post-sim phase: just mark the cell, no tray operations
                     postSimPhase = false;
@@ -1379,6 +1930,7 @@
                     clearPending();
                     renderAll();
                     updateRollButton();
+                    updatePlus1Button();
                     return;
                 }
 
@@ -1423,10 +1975,12 @@
                 clearPending();
                 renderAll();
                 updateRollButton();
+                updatePlus1Button();
 
-                // auto re-roll remaining 5 dice after a short delay
+                // auto re-roll remaining dice only if they can actually be placed somewhere
+                // (otherwise "Дальше"/"+1" should be available)
                 setTimeout(() => {
-                    if (currentDice.length > 0) {
+                    if (currentDice.length > 0 && anyDieHasValidTarget()) {
                         rollDice();
                     }
                 }, 300);
@@ -1547,9 +2101,46 @@
                 });
             }
 
+            function anyDieHasValidTarget() {
+                for (const d of currentDice) {
+                    const targets = getValidTargets(getColorNameFromHex(d.color), d.value, currentDice);
+                    if (targets.length > 0) return true;
+                }
+                return false;
+            }
+
+            function isMove4Blocking() {
+                return state.move4BonusPending;
+            }
+
             function updateRollButton() {
                 const btn = document.getElementById('rollBtn');
-                if (postSimPhase && !postSimUsed) {
+                if (isMove4Blocking()) {
+                    btn.disabled = true;
+                    btn.textContent = '[X│6] Выберите ячейку';
+                    btn.style.background = '#8b7355';
+                    return;
+                }
+                // Check for game end condition: moveCounter >= 6 and postSimUsed (just finished last move's post-sim)
+                if (state.moveCounter >= 6 && postSimUsed && !state.gameOver) {
+                    btn.disabled = true;
+                    btn.textContent = '🎯 Конец хода';
+                    btn.style.background = '#dc2626';
+                    // make it clickable to show end modal
+                    btn.disabled = false;
+                    return;
+                }
+                if (state.gameOver) {
+                    btn.disabled = true;
+                    btn.textContent = '✅ Игра окончена';
+                    btn.style.background = '#6b7280';
+                    return;
+                }
+                if (isPending()) {
+                    btn.disabled = true;
+                    btn.textContent = '🎲 Бросить';
+                    btn.style.background = '#3a2f1f';
+                } else if (postSimPhase && !postSimUsed) {
                     btn.disabled = true;
                     btn.textContent = '▶ Дальше';
                     btn.style.background = '#059669';
@@ -1560,7 +2151,8 @@
                 } else {
                     const secondFull = secondTrayState.every(s => s !== null);
                     const mainEmpty = currentDice.length === 0;
-                    const canAdvance = secondFull || mainEmpty;
+                    const mainHasNoValid = currentDice.length > 0 && !anyDieHasValidTarget();
+                    const canAdvance = secondFull || mainEmpty || mainHasNoValid;
                     if (canAdvance) {
                         btn.disabled = false;
                         btn.textContent = '▶ Дальше';
@@ -1570,6 +2162,30 @@
                         btn.textContent = '🎲 Бросить';
                         btn.style.background = '#3a2f1f';
                     }
+                }
+                updateRerollButton();
+                updatePlus1Button();
+            }
+
+            function updateRerollButton() {
+                const btn = document.getElementById('rerollBtn');
+                const disabled = 
+                    state.rerollCount <= 0 ||
+                    currentDice.length === 0 ||
+                    animating ||
+                    postSimPhase ||
+                    isPending();
+                btn.disabled = disabled;
+                if (disabled) {
+                    btn.style.background = '#e5dfd3';
+                    btn.style.color = '#5c5344';
+                    btn.style.border = '1.5px solid #d5cec0';
+                    btn.style.opacity = '0.5';
+                } else {
+                    btn.style.background = '#3a2f1f';
+                    btn.style.color = '#fff';
+                    btn.style.border = 'none';
+                    btn.style.opacity = '1';
                 }
             }
 
@@ -1588,6 +2204,8 @@
                 // Clear trays before simulating
                 secondTrayState = [null, null, null];
                 sideTrayState = [];
+                state.plus1UsedDies = []; // reset +1 marks
+                state.plus1Active = false;
                 // Round 1: roll 6 dice
                 const round1 = Array.from({length:6},()=>Math.floor(Math.random()*6)+1).sort((a,b)=>a-b);
                 // pick highest value where at least 2 dice are >= it
@@ -1655,6 +2273,7 @@
                 // re-render second tray
                 const slots = document.querySelectorAll('.second-slot');
                 slots.forEach((slot, i) => {
+                    slot.classList.remove('plus1-used');
                     const data = secondTrayState[i];
                     if (data) {
                         slot.classList.add('filled');
@@ -1670,7 +2289,7 @@
                 });
                 // re-render side tray
                 const sideSlots = document.querySelectorAll('.side-slot');
-                sideSlots.forEach(s => { s.textContent = ''; s.style.background = '#e3ded3'; });
+                sideSlots.forEach(s => { s.classList.remove('plus1-used'); s.textContent = ''; s.style.background = '#e3ded3'; });
                 let si = 0;
                 for (const d of sideTrayState) {
                     if (si >= sideSlots.length) break;
@@ -1795,6 +2414,7 @@
                     wrapper.style.cursor='pointer';
                     wrapper.addEventListener('click', (e)=>{
                         if (animating) return;
+                        if (isPending()) return;
                         e.stopPropagation();
                         // find this die in currentDice
                         const dieObj = currentDice.find(d => d.wrapper===wrapper);
@@ -1877,6 +2497,30 @@
 
             function rollDice() {
                 if(animating) return;
+                // increment move counter only on actual roll (not on simulate/advance)
+                if (!postSimPhase && !postSimUsed && currentDice.length === 0) {
+                    // Check suppress flag: used after move4 bonus to continue normal roll without increment
+                    if (state.suppressMoveIncrement) {
+                        state.suppressMoveIncrement = false;
+                    } else {
+                        state.moveCounter = Math.min(6, state.moveCounter + 1);
+                        renderMoveCounter();
+                        // award move bonuses
+                        if (state.moveCounter === 1) state.rerollCount++;
+                        else if (state.moveCounter === 2) state.plus1Count++;
+                        else if (state.moveCounter === 3) state.rerollCount++;
+                        if (state.moveCounter >= 1 && state.moveCounter <= 3) {
+                            document.getElementById('reroll-count').textContent = state.rerollCount;
+                            document.getElementById('plus1-count').textContent = state.plus1Count;
+                        }
+                        // Move 4: activate [X│6] bonus
+                        if (state.moveCounter === 4) {
+                            state.move4BonusPending = true;
+                            highlightMove4Cells();
+                            return; // Wait for player to pick a cell first
+                        }
+                    }
+                }
                 animating=true;
                 const btn=document.getElementById('rollBtn');
                 btn.disabled=true;
@@ -1954,8 +2598,17 @@
             }
 
             document.getElementById('rollBtn').addEventListener('click', function() {
+                // Game end: show modal
+                if (state.moveCounter >= 6 && postSimUsed && !state.gameOver) {
+                    state.gameOver = true;
+                    showEndModal();
+                    updateRollButton();
+                    return;
+                }
                 if (postSimUsed) {
                     // reset trays and start new round
+                    state.plus1UsedDies = [];
+                    state.plus1Active = false;
                     secondTrayState = [null, null, null];
                     sideTrayState = [];
                     postSimPhase = false;
@@ -1963,12 +2616,14 @@
                     // clear tray visuals
                     document.querySelectorAll('.second-slot').forEach((slot, i) => {
                         slot.classList.remove('filled');
+                        slot.classList.remove('plus1-used');
                         slot.style.removeProperty('--slot-color');
                         slot.style.cursor = 'default';
                         slot.onclick = null;
                         slot.textContent = i+1;
                     });
                     document.querySelectorAll('.side-slot').forEach(slot => {
+                        slot.classList.remove('plus1-used');
                         slot.textContent = '';
                         slot.style.background = '#e3ded3';
                         slot.style.cursor = 'default';
@@ -1987,12 +2642,93 @@
                     rollDice();
                 }
             });
+            document.getElementById('plus1Btn').addEventListener('click', function() {
+                // Strict: only usable when postSimUsed OR canAdvance (no more moves)
+                const secondFull = secondTrayState.every(s => s !== null);
+                const mainEmpty = currentDice.length === 0;
+                const mainHasNoValid = currentDice.length > 0 && !anyDieHasValidTarget();
+                const canAdvance = !postSimPhase && !postSimUsed && (secondFull || mainEmpty || mainHasNoValid);
+                const canUse = (postSimUsed || canAdvance) && state.plus1Count > 0 && !animating && !isPending();
+                if (!canUse) return;
+                
+                // Find available dice in trays (not already marked)
+                const availableSecond = secondTrayState
+                    .map((s, i) => s !== null && !state.plus1UsedDies.some(d => d.tray === 'second' && d.index === i) ? {tray:'second', index:i, color:s.color, value:s.value} : null)
+                    .filter(x => x !== null);
+                const availableSide = sideTrayState
+                    .map((s, i) => s !== null && !state.plus1UsedDies.some(d => d.tray === 'side' && d.index === i) ? {tray:'side', index:i, color:s.color, value:s.value} : null)
+                    .filter(x => x !== null);
+                const allAvailable = [...availableSecond, ...availableSide];
+                if (allAvailable.length === 0) return;
+
+                // Spend one charge
+                state.plus1Count--;
+                state.plus1Active = true;
+                document.getElementById('plus1-count').textContent = state.plus1Count;
+                updatePlus1Button();
+                
+                // Highlight available dice slots with gold glow (DO NOT mark ✕ yet)
+                clearTraySelectionStyles();
+                allAvailable.forEach(d => {
+                    const selector = d.tray === 'second' 
+                        ? document.querySelectorAll('.second-slot')[d.index]
+                        : document.querySelectorAll('.side-slot')[d.index];
+                    if (selector) {
+                        selector.classList.add('plus1-selectable');
+                        selector.style.cursor = 'pointer';
+                        selector.onclick = function() {
+                            if (!state.plus1Active) return;
+                            state.plus1Active = false;
+                            clearTraySelectionStyles();
+                            // Store tray source info in pendingDie — ✕ will be set in playDie after placement
+                            pendingDie = {dieObj: null, colorName: d.color, value: d.value, isPlus1Reuse: true, plus1Source: {tray: d.tray, index: d.index}};
+                            // Find valid targets
+                            const valid = getValidTargets(d.color, d.value, []);
+                            if (valid.length === 0) {
+                                // No valid cells - refund the charge
+                                state.plus1Count++;
+                                document.getElementById('plus1-count').textContent = state.plus1Count;
+                                clearPending();
+                                renderTrays();
+                                updatePlus1Button();
+                                return;
+                            }
+                            validCells = valid;
+                            // Highlight valid cells
+                            for (const t of valid) {
+                                const pendingClass = 'pending-'+t.section;
+                                if (t.section==='yellow' && t.row!==undefined && t.col!==undefined) {
+                                    const cells = document.querySelectorAll('#yellowGridContainer .cell');
+                                    const idx = t.row*4 + t.col;
+                                    if (cells[idx]) cells[idx].classList.add(pendingClass);
+                                } else if (t.section==='blue' && t.row!==undefined && t.col!==undefined) {
+                                    const cells = document.querySelectorAll('#blueGridContainer .cell');
+                                    const idx = t.row*4 + t.col;
+                                    if (cells[idx]) cells[idx].classList.add(pendingClass);
+                                } else if (t.section==='green' && t.index!==undefined) {
+                                    const cells = document.querySelectorAll('#greenRow .cell');
+                                    if (cells[t.index]) cells[t.index].classList.add(pendingClass);
+                                } else if (t.section==='orange' && t.index!==undefined) {
+                                    const cells = document.querySelectorAll('#orangeRow .cell');
+                                    if (cells[t.index]) cells[t.index].classList.add(pendingClass);
+                                } else if (t.section==='purple' && t.index!==undefined) {
+                                    const cells = document.querySelectorAll('#purpleRow .cell');
+                                    if (cells[t.index]) cells[t.index].classList.add(pendingClass);
+                                }
+                            }
+                            updatePlus1Button();
+                        };
+                    }
+                });
+            });
             document.getElementById('rerollBtn').addEventListener('click', function() {
                 if (postSimPhase) return; // can't reroll during post-sim phase
                 if (state.rerollCount <= 0) return;
                 if (currentDice.length === 0) return;
                 if (animating) return;
+                if (isPending()) return; // can't reroll while a bonus action is pending
                 state.rerollCount--;
+                document.getElementById('reroll-count').textContent = state.rerollCount;
                 rollDice();
             });
             document.getElementById('resetBtn').addEventListener('click', resetAll);
