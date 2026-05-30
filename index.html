@@ -14,11 +14,11 @@
             --border-radius: 6px;
             --gap-sm: 2px;
 
-            --yellow: #d6a800;
-            --blue: #2563eb;
-            --green: #16a34a;
-            --orange: #ea580c;
-            --purple: #7c3aed;
+            --yellow: #FFD93D;
+            --blue: #38BDF8;
+            --green: #4ADE80;
+            --orange: #FB923C;
+            --purple: #C084FC;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -133,20 +133,32 @@
         .cell.pending-yellow { border-color: var(--yellow); animation: pulse-yellow 1.2s infinite; }
         .cell.pending-blue { border-color: var(--blue); animation: pulse-blue 1.2s infinite; }
         .cell.pending-green { border-color: var(--green); animation: pulse-green 1.2s infinite; }
+        .cell.pending-orange { border-color: var(--orange); animation: pulse-orange 1.2s infinite; }
+        .cell.pending-purple { border-color: var(--purple); animation: pulse-purple 1.2s infinite; }
         @keyframes pulse-yellow {
-            0% { box-shadow: 0 0 4px rgba(214,168,0,0.4); }
-            50% { box-shadow: 0 0 12px rgba(214,168,0,0.8); }
-            100% { box-shadow: 0 0 4px rgba(214,168,0,0.4); }
+            0% { box-shadow: 0 0 6px rgba(255,217,61,0.5); }
+            50% { box-shadow: 0 0 18px rgba(255,217,61,1); }
+            100% { box-shadow: 0 0 6px rgba(255,217,61,0.5); }
         }
         @keyframes pulse-blue {
-            0% { box-shadow: 0 0 4px rgba(37,99,235,0.4); }
-            50% { box-shadow: 0 0 12px rgba(37,99,235,0.8); }
-            100% { box-shadow: 0 0 4px rgba(37,99,235,0.4); }
+            0% { box-shadow: 0 0 6px rgba(56,189,248,0.5); }
+            50% { box-shadow: 0 0 18px rgba(56,189,248,1); }
+            100% { box-shadow: 0 0 6px rgba(56,189,248,0.5); }
         }
         @keyframes pulse-green {
-            0% { box-shadow: 0 0 4px rgba(22,163,74,0.4); }
-            50% { box-shadow: 0 0 12px rgba(22,163,74,0.8); }
-            100% { box-shadow: 0 0 4px rgba(22,163,74,0.4); }
+            0% { box-shadow: 0 0 6px rgba(74,222,128,0.5); }
+            50% { box-shadow: 0 0 18px rgba(74,222,128,1); }
+            100% { box-shadow: 0 0 6px rgba(74,222,128,0.5); }
+        }
+        @keyframes pulse-orange {
+            0% { box-shadow: 0 0 6px rgba(251,146,60,0.5); }
+            50% { box-shadow: 0 0 18px rgba(251,146,60,1); }
+            100% { box-shadow: 0 0 6px rgba(251,146,60,0.5); }
+        }
+        @keyframes pulse-purple {
+            0% { box-shadow: 0 0 6px rgba(192,132,252,0.5); }
+            50% { box-shadow: 0 0 18px rgba(192,132,252,1); }
+            100% { box-shadow: 0 0 6px rgba(192,132,252,0.5); }
         }
         @keyframes pulse {
             0% { box-shadow: 0 0 4px rgba(224,128,64,0.4); }
@@ -348,24 +360,199 @@
         }
 
         .dice-area {
-            display: flex; align-items: flex-start; gap: 20px;
-            padding: 12px; background: #f9f7f2; border-radius: 8px;
+            position: relative;
+            padding: 12px 12px 70px 12px; background: #f9f7f2; border-radius: 8px;
             border: 1px dashed #d5cec0;
             max-width: 680px;
             margin-bottom: 12px;
+            min-height: 160px;
+            perspective: 700px;
+            perspective-origin: 50% 30%;
         }
-        .dice-vertical { display: flex; flex-direction: column; gap: 6px; }
-        .dice-horizontal { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-        .dice-slot {
-            width: 40px; height: 40px; border: 2px solid #c4b89e;
-            border-radius: 6px; background: #fff; display: flex;
-            align-items: center; justify-content: center;
-            font-weight: 600; color: #5c5344;
+
+        /* 3D dice tray (1.3× scaled) */
+        .dice-scene {
+            position: absolute;
+            top: 18px; left: 55%;
+            transform: translateX(-50%);
+            z-index: 3;
         }
-        .dice-tray {
-            border: 2px dashed #b9af9c; border-radius: 8px;
-            padding: 8px 16px; font-size: 0.8rem; color: #7a6e5c;
-            min-width: 100px; text-align: center;
+        .dice-tray-3d {
+            width: calc(6 * 42px + 5 * 8px + 2 * 7px + 2 * 3px);
+            height: calc(42px + 2 * 7px);
+            background: #eae5db;
+            border: 3px solid #d0cabc;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .dice-tray-inner {
+            width: calc(6 * 42px + 5 * 8px);
+            height: 42px;
+            background: #e3ded3;
+            border-radius: 5px;
+            box-shadow: inset 0 0 6px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+        }
+        .dice-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            width: 100%;
+        }
+        .die-wrapper {
+            width: 42px; height: 42px;
+            transform-style: preserve-3d;
+            position: relative;
+            flex-shrink: 0;
+            will-change: transform;
+        }
+        .die-shadow {
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            width: 26px;
+            height: 7px;
+            background: radial-gradient(ellipse, rgba(0,0,0,0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            transform: translateX(-50%) translateZ(-21px);
+            z-index: -1;
+            pointer-events: none;
+            will-change: transform, opacity;
+        }
+        .die { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; will-change: transform; }
+        .face {
+            position: absolute;
+            width: 42px; height: 42px;
+            border-radius: 7px;
+            background: var(--die-color, #f0f0e8);
+            box-shadow: inset 0 0 0 2px rgba(0,0,0,0.07);
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: 1fr 1fr 1fr;
+            padding: 5px;
+            backface-visibility: visible;
+        }
+        .pip { width: 8px; height: 8px; background: #000000; border-radius: 50%; place-self: center; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+        .pip.empty { background: transparent; box-shadow: none; pointer-events: none; }
+        .face-front { transform: translateZ(21px); }
+        .face-back { transform: rotateY(180deg) translateZ(21px); }
+        .face-right { transform: rotateY(90deg) translateZ(21px); }
+        .face-left { transform: rotateY(-90deg) translateZ(21px); }
+        .face-top { transform: rotateX(90deg) translateZ(21px); }
+        .face-bottom { transform: rotateX(-90deg) translateZ(21px); }
+
+        /* кнопки слева */
+        .dice-btn-group {
+            position: absolute;
+            top: 10px; left: 10px;
+            display: flex; flex-direction: column; gap: 6px;
+            z-index: 10;
+        }
+        .roll-btn {
+            background: #3a2f1f; color: #fff; border: none;
+            padding: 8px 20px; border-radius: 24px; cursor: pointer;
+            font-weight: 700; font-size: 0.95rem;
+            transition: 0.15s; white-space: nowrap;
+        }
+        .roll-btn:hover { background: #5c4f3a; }
+        .roll-btn:active { transform: scale(0.95); }
+        .roll-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .action-btn {
+            background: #e5dfd3; color: #5c5344; border: 1.5px solid #d5cec0;
+            padding: 5px 14px; border-radius: 20px; cursor: pointer;
+            font-weight: 600; font-size: 0.78rem;
+            transition: 0.15s; white-space: nowrap;
+        }
+        .action-btn:hover { background: #d5cec0; }
+        .action-btn:active { transform: scale(0.95); }
+
+        /* второй лоток (под основным, горизонтально) */
+        .second-tray {
+            position: absolute;
+            bottom: 8px; left: 50%;
+            transform: translateX(-50%);
+            background: #eae5db;
+            border: 3px solid #d0cabc;
+            border-radius: 10px;
+            padding: 5px 7px;
+            display: flex; flex-direction: row; gap: 8px;
+            z-index: 4;
+        }
+        .second-slot {
+            width: 42px; height: 42px;
+            background: #e3ded3;
+            border-radius: 5px;
+            border: 1.5px solid #d0cabc;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 600; font-size: 0.8rem; color: #8a7a5c;
+            transition: 0.15s;
+        }
+        .second-slot.filled {
+            background: var(--slot-color, #e3ded3);
+            border-color: var(--slot-color, #d0cabc);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: 1fr 1fr 1fr;
+            padding: 4px;
+        }
+        .second-pip {
+            width: 5px; height: 5px;
+            background: #000000;
+            border-radius: 50%;
+            place-self: center;
+        }
+        .second-pip.empty { background: transparent; }
+
+        /* боковой лоток 2×3 на 6 кубиков справа */
+        .side-tray {
+            position: absolute;
+            top: 50%; right: 10px;
+            transform: translateY(-50%);
+            background: #eae5db;
+            border: 3px solid #d0cabc;
+            border-radius: 10px;
+            padding: 5px;
+            display: grid;
+            grid-template-columns: 30px 30px;
+            gap: 4px;
+            z-index: 3;
+        }
+        .side-slot {
+            width: 30px; height: 30px;
+            background: #e3ded3;
+            border-radius: 4px;
+            border: 1.5px solid #d0cabc;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 600; font-size: 0.65rem; color: #8a7a5c;
+        }
+
+        .die-wrapper.pending-selected {
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(255,215,0,0.6);
+            border-radius: 8px;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px; height: 3px;
+            background: #ffe9b0;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 20;
+            animation: particleFade 0.4s ease-out forwards;
+        }
+        @keyframes particleFade {
+            0% { opacity: 1; transform: translate(0,0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--px), var(--py)) scale(0); }
         }
 
         .pending-message { background: #fef5ec; border: 1px solid #e08040; border-radius: 8px; padding: 6px 12px; font-weight: 600; color: #c05a20; display: inline-block; margin: 4px 0; }
@@ -398,43 +585,6 @@
         }
         .blue-dice-pair .dice-plus { color: var(--blue); font-size: 0.6rem; }
 
-        /* цветные кубики для броска */
-        .roll-dice {
-            display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
-        }
-        .roll-dice .dice {
-            width: 36px; height: 36px;
-            border-radius: 6px;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 700; font-size: 1rem;
-            border: 2px solid;
-            flex-shrink: 0;
-            transition: 0.1s;
-        }
-        .roll-dice .dice.dice-yellow { background: var(--yellow); border-color: #b89a00; color: #fff; }
-        .roll-dice .dice.dice-blue { background: var(--blue); border-color: #1d4ed8; color: #fff; }
-        .roll-dice .dice.dice-green { background: var(--green); border-color: #15803d; color: #fff; }
-        .roll-dice .dice.dice-orange { background: var(--orange); border-color: #c2410c; color: #fff; }
-        .roll-dice .dice.dice-purple { background: var(--purple); border-color: #6d28d9; color: #fff; }
-        .roll-dice .dice.dice-white { background: #fff; border-color: #c4b89e; color: #4a4035; }
-        .roll-dice .dice.rolling {
-            animation: diceShake 0.3s ease 2;
-        }
-        @keyframes diceShake {
-            0% { transform: rotate(0deg); }
-            25% { transform: rotate(8deg); }
-            50% { transform: rotate(-8deg); }
-            75% { transform: rotate(4deg); }
-            100% { transform: rotate(0deg); }
-        }
-        .roll-btn {
-            background: #3a2f1f; color: #fff; border: none;
-            padding: 8px 16px; border-radius: 20px; cursor: pointer;
-            font-weight: 600; font-size: 0.85rem;
-            transition: 0.15s; white-space: nowrap;
-        }
-        .roll-btn:hover { background: #5c4f3a; }
-        .roll-btn:active { transform: scale(0.95); }
     </style>
 </head>
 <body>
@@ -450,21 +600,32 @@
             <div class="counter-item total-score-item">🏆 <strong id="totalScoreCounter">0</strong></div>
         </div>
 
-        <div class="dice-area">
-            <div class="dice-vertical">
-                <div style="font-size:0.7rem; color:#7a6e5c;">Отлож.</div>
-                <div class="dice-slot"></div>
-                <div class="dice-slot"></div>
-                <div class="dice-slot"></div>
+        <div class="dice-area" id="diceArea">
+            <div class="dice-btn-group">
+                <button class="roll-btn" id="rollBtn">🎲 Бросить</button>
+                <button class="action-btn" id="rerollBtn">🔄 Переброс</button>
+                <button class="action-btn" id="plus1Btn">➕ +1</button>
             </div>
-            <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                    <span style="font-size:0.7rem; color:#7a6e5c;">Активные кубики</span>
-                    <button class="roll-btn" id="rollBtn">🎲 Бросить</button>
+            <div class="dice-scene" id="diceScene">
+                <div class="dice-tray-3d">
+                    <div class="dice-tray-inner">
+                        <div class="dice-row" id="diceRow3d"></div>
+                    </div>
                 </div>
-                <div class="roll-dice" id="diceRow"></div>
             </div>
-            <div class="dice-tray">Лоток сброса</div>
+            <div class="second-tray">
+                <div class="second-slot">1</div>
+                <div class="second-slot">2</div>
+                <div class="second-slot">3</div>
+            </div>
+            <div class="side-tray">
+                <div class="side-slot"></div>
+                <div class="side-slot"></div>
+                <div class="side-slot"></div>
+                <div class="side-slot"></div>
+                <div class="side-slot"></div>
+                <div class="side-slot"></div>
+            </div>
         </div>
 
         <div class="top-row">
@@ -894,8 +1055,29 @@
                 }
             }
 
+            function checkPendingCellTarget(section, row, col, index) {
+                if (!pendingDie) return false;
+                const match = validCells.find(t => 
+                    t.section===section && 
+                    (t.row===row || row===undefined) && 
+                    (t.col===col || col===undefined) && 
+                    (t.index===index || index===undefined)
+                );
+                if (match) {
+                    playDie(match);
+                    return true;
+                }
+                return false;
+            }
+
             function handleYellowClick(r,c) {
                 if (state.yellowMarked[r][c]) return;
+                // check pending die target first
+                if (pendingDie) {
+                    if (checkPendingCellTarget('yellow',r,c,undefined)) return;
+                    clearPending();
+                    return;
+                }
                 if (state.pendingYellowX) {
                     if (state.yellow[r][c]!==null && !state.yellowMarked[r][c]) {
                         state.yellowMarked[r][c] = true;
@@ -905,13 +1087,15 @@
                     }
                     return;
                 }
-                if (isPending()) return;
-                if (state.yellow[r][c]===null) return;
-                state.yellowMarked[r][c] = true;
-                renderAll();
+                // cells only clickable when pendingDie is set
             }
             function handleBlueClick(r,c) {
                 if (state.blueMarked[r][c]) return;
+                if (pendingDie) {
+                    if (checkPendingCellTarget('blue',r,c,undefined)) return;
+                    clearPending();
+                    return;
+                }
                 if (state.pendingBlueX) {
                     if (state.blue[r][c]!==null && !state.blueMarked[r][c]) {
                         state.blueMarked[r][c] = true;
@@ -920,12 +1104,15 @@
                     }
                     return;
                 }
-                if (isPending()) return;
-                if (state.blue[r][c]===null) return;
-                state.blueMarked[r][c] = true;
-                renderAll();
+                // cells only clickable when pendingDie is set
             }
             function handleGreenClick(i) {
+                if (state.greenMarked[i]) return;
+                if (pendingDie) {
+                    if (checkPendingCellTarget('green',undefined,undefined,i)) return;
+                    clearPending();
+                    return;
+                }
                 if (state.pendingGreenX) {
                     if (i < state.greenMarked.length && !state.greenMarked[i]) {
                         state.greenMarked[i] = true;
@@ -934,34 +1121,23 @@
                     }
                     return;
                 }
-                if (isPending()) return;
-                if (state.greenMarked[i]) return;
-                if (i===0 || state.greenMarked[i-1]) {
-                    state.greenMarked[i] = true;
-                    renderAll();
-                }
+                // cells only clickable when pendingDie is set
             }
             function handleOrangeClick(i) {
-                if (isPending()) return;
-                if (state.orangeValues[i]!==null) return;
-                if (i===0 || state.orangeValues[i-1]!==null) {
-                    const num = parseInt(prompt(`Введите число 1–6 для ячейки ${i+1}:`));
-                    if (isNaN(num)||num<1||num>6) return;
-                    state.orangeValues[i] = num;
-                    renderAll();
+                if (pendingDie) {
+                    if (checkPendingCellTarget('orange',undefined,undefined,i)) return;
+                    clearPending();
+                    return;
                 }
+                // cells only clickable when pendingDie is set
             }
             function handlePurpleClick(i) {
-                if (isPending()) return;
-                if (state.purpleValues[i]!==null) return;
-                if (i===0 || state.purpleValues[i-1]!==null) {
-                    const prev = i>0 ? state.purpleValues[i-1] : null;
-                    const num = parseInt(prompt(`Введите число 1–6 для ячейки ${i+1}${prev&&prev!==6?` (>${prev})`:''}:`));
-                    if (isNaN(num)||num<1||num>6) return;
-                    if (prev && prev!==6 && num<=prev) { alert('Должно быть больше предыдущего (кроме случая после 6)'); return; }
-                    state.purpleValues[i] = num;
-                    renderAll();
+                if (pendingDie) {
+                    if (checkPendingCellTarget('purple',undefined,undefined,i)) return;
+                    clearPending();
+                    return;
                 }
+                // cells only clickable when pendingDie is set
             }
 
             function isPending() { return state.pendingYellowX || state.pendingBlueX || state.pendingGreenX; }
@@ -1076,53 +1252,751 @@
                 renderAll();
             }
 
-            // --- Dice rolling ---
-            const diceColors = ['dice-yellow', 'dice-blue', 'dice-green', 'dice-orange', 'dice-purple', 'dice-white'];
-            const diceColorLabels = ['Жёлтый', 'Синий', 'Зелёный', 'Оранжевый', 'Фиолетовый', 'Белый'];
+            // --- 3D Dice rolling (from dice.html) ---
+            const COLOR_SET = ['#FFD93D','#C084FC','#FB923C','#38BDF8','#4ADE80','#F8FAFC'];
+            const COLOR_NAMES = ['yellow','purple','orange','blue','green','white'];
+            const COLOR_TO_SECTION = {yellow:'yellow',blue:'blue',green:'green',orange:'orange',purple:'purple',white:'any'};
 
-            function rollDice() {
-                // generate random values 1-6
-                const results = diceColors.map((cls, i) => ({
-                    colorClass: cls,
-                    label: diceColorLabels[i],
-                    value: Math.floor(Math.random() * 6) + 1
-                }));
-                // sort by value ascending
-                results.sort((a, b) => a.value - b.value);
-                return results;
+            const pipMap = {
+                1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]
+            };
+            const baseFaces = {front:1,right:2,top:3,left:5,bottom:4,back:6};
+
+            function getFaceMapping(frontValue) {
+                if(frontValue===1) return {...baseFaces};
+                const map = {
+                    2:{front:2,right:3,top:1,left:4,bottom:6,back:5},
+                    3:{front:3,right:5,top:1,left:2,bottom:6,back:4},
+                    4:{front:4,right:2,top:6,left:5,bottom:1,back:3},
+                    5:{front:5,right:1,top:3,left:6,bottom:4,back:2},
+                    6:{front:6,right:5,top:3,left:2,bottom:4,back:1},
+                };
+                return map[frontValue]||{...baseFaces};
             }
 
-            function renderDice(results) {
-                const container = document.getElementById('diceRow');
-                container.innerHTML = '';
-                for (const d of results) {
-                    const el = document.createElement('div');
-                    el.className = `dice ${d.colorClass}`;
-                    el.textContent = d.value;
-                    container.appendChild(el);
+            function buildFaceHTML(value) {
+                const positions = pipMap[value];
+                let cells='';
+                for(let i=0;i<9;i++) cells+=positions.includes(i)?'<div class="pip"></div>':'<div class="pip empty"></div>';
+                return cells;
+            }
+
+            function createDieElement(frontValue, color) {
+                const mapping=getFaceMapping(frontValue);
+                const wrapper=document.createElement('div');
+                wrapper.className='die-wrapper';
+                wrapper.setAttribute('data-value',frontValue);
+                wrapper.style.setProperty('--die-color',color);
+                const die=document.createElement('div');
+                die.className='die';
+                const faces=[
+                    {cls:'face-front',val:mapping.front},
+                    {cls:'face-back',val:mapping.back},
+                    {cls:'face-right',val:mapping.right},
+                    {cls:'face-left',val:mapping.left},
+                    {cls:'face-top',val:mapping.top},
+                    {cls:'face-bottom',val:mapping.bottom},
+                ];
+                faces.forEach(({cls,val})=>{
+                    const faceDiv=document.createElement('div');
+                    faceDiv.className=`face ${cls}`;
+                    faceDiv.innerHTML=buildFaceHTML(val);
+                    die.appendChild(faceDiv);
+                });
+                const shadow=document.createElement('div');
+                shadow.className='die-shadow';
+                wrapper.appendChild(die);
+                wrapper.appendChild(shadow);
+                return {wrapper,shadow};
+            }
+
+            function shuffleColors() {
+                // filter out colors already in second tray or side tray
+                const usedFromSecond = secondTrayState.filter(s => s!==null).map(s => {
+                    const idx = COLOR_NAMES.indexOf(s.color);
+                    return idx>=0 ? COLOR_SET[idx] : null;
+                }).filter(c => c!==null);
+                const usedFromSide = sideTrayState.map(s => {
+                    const idx = COLOR_NAMES.indexOf(s.color);
+                    return idx>=0 ? COLOR_SET[idx] : null;
+                }).filter(c => c!==null);
+                const allUsed = [...usedFromSecond, ...usedFromSide];
+                const available = COLOR_SET.filter(c => !allUsed.includes(c));
+                // only shuffle available colors (never reuse used ones)
+                const arr = [...available];
+                for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+                return arr;
+            }
+
+            let currentDice=[];
+            let pendingDie=null; // {dieObj, colorName, value}
+            let validCells=[]; // array of {section, row, col, index} for highlight
+            let playedThisTurn=false;
+            let secondTrayState=[null,null,null]; // which dice are in second tray (1-2-3)
+            let sideTrayState=[]; // which dice are in side tray (smaller values)
+            let postSimPhase=false;
+            let postSimUsed=false;
+
+            function clearPending() {
+                pendingDie=null;
+                validCells=[];
+                // remove pending classes from all cells
+                document.querySelectorAll('.pending-yellow,.pending-blue,.pending-green,.pending-orange,.pending-purple,.pending-available').forEach(el=>{
+                    el.classList.remove('pending-yellow','pending-blue','pending-green','pending-orange','pending-purple','pending-available');
+                });
+                document.querySelectorAll('.die-wrapper.pending-selected').forEach(el=>el.classList.remove('pending-selected'));
+            }
+
+            function playDie(target) {
+                if (!pendingDie) return;
+                const {section,row,col,index} = target;
+                const colorName = pendingDie.colorName;
+                const value = pendingDie.value;
+
+                // mark the cell
+                switch(section) {
+                    case 'yellow':
+                        state.yellowMarked[row][col]=true;
+                        break;
+                    case 'blue':
+                        state.blueMarked[row][col]=true;
+                        break;
+                    case 'green':
+                        state.greenMarked[index]=true;
+                        break;
+                    case 'orange':
+                        state.orangeValues[index]=value;
+                        break;
+                    case 'purple':
+                        state.purpleValues[index]=value;
+                        break;
+                }
+
+                if (postSimPhase) {
+                    // post-sim phase: just mark the cell, no tray operations
+                    postSimPhase = false;
+                    postSimUsed = true;
+                    clearPending();
+                    renderAll();
+                    updateRollButton();
+                    return;
+                }
+
+                // send smaller dice to side tray BEFORE assigning played die
+                sendSmallerToSideTray(value);
+
+                // assign to second tray
+                assignToSecondTray(colorName, value);
+
+                // remove the played die from current dice
+                const dieObj = pendingDie.dieObj;
+                if (dieObj.wrapper && dieObj.wrapper.parentNode) dieObj.wrapper.remove();
+                currentDice = currentDice.filter(d => d !== dieObj);
+
+                // if third die goes into second tray, send ALL remaining to side tray
+                if (secondTrayState.every(s => s !== null)) {
+                    const sideSlots = document.querySelectorAll('.side-slot');
+                    for (const d of currentDice) {
+                        const cName = getColorNameFromHex(d.color);
+                        if (!sideTrayState.some(s => s.color === cName))
+                            sideTrayState.push({color: cName, value: d.value});
+                        if (d.wrapper && d.wrapper.parentNode) d.wrapper.remove();
+                    }
+                    currentDice = [];
+                    // re-render side tray from state
+                    sideSlots.forEach(s => { s.textContent = ''; s.style.background = '#e3ded3'; });
+                    let slotIdx = 0;
+                    for (let si=0; si<sideTrayState.length && slotIdx < sideSlots.length; si++) {
+                        const d = sideTrayState[si];
+                        const colorIdx = COLOR_NAMES.indexOf(d.color);
+                        const hex = colorIdx>=0 ? COLOR_SET[colorIdx] : '#ccc';
+                        sideSlots[slotIdx].style.background = hex;
+                        sideSlots[slotIdx].innerHTML = buildMiniPipHTML(d.value);
+                        sideSlots[slotIdx].style.display = 'grid';
+                        sideSlots[slotIdx].style.gridTemplateColumns = '1fr 1fr 1fr';
+                        sideSlots[slotIdx].style.gridTemplateRows = '1fr 1fr 1fr';
+                        sideSlots[slotIdx].style.padding = '2px';
+                        slotIdx++;
+                    }
+                }
+
+                clearPending();
+                renderAll();
+                updateRollButton();
+
+                // auto re-roll remaining 5 dice after a short delay
+                setTimeout(() => {
+                    if (currentDice.length > 0) {
+                        rollDice();
+                    }
+                }, 300);
+            }
+
+            // color hex -> color name mapping
+            function getColorNameFromHex(hex) {
+                const idx=COLOR_SET.indexOf(hex);
+                return idx>=0 ? COLOR_NAMES[idx] : 'white';
+            }
+
+            // return valid cells for a given color name and value
+            function getValidTargets(colorName, value, allDice) {
+                const targets=[];
+                const sectionsToCheck = colorName==='white' ? ['yellow','blue','green','orange','purple'] : [colorName];
+
+                for (const sect of sectionsToCheck) {
+                    let checkValue = value;
+                    // blue section: sum of blue + white dice values
+                    if (sect==='blue') {
+                        // search all dice sources: currentDice, secondTrayState, sideTrayState
+                        const allForBlue = [
+                            ...currentDice,
+                            ...secondTrayState.filter(s=>s!==null).map(s=>({color: COLOR_SET[COLOR_NAMES.indexOf(s.color)]||'#ccc', value: s.value})),
+                            ...sideTrayState.map(s=>({color: COLOR_SET[COLOR_NAMES.indexOf(s.color)]||'#ccc', value: s.value}))
+                        ];
+                        const blueDie = allForBlue.find(d => getColorNameFromHex(d.color)==='blue');
+                        const whiteDie = allForBlue.find(d => getColorNameFromHex(d.color)==='white');
+                        if (blueDie && whiteDie) checkValue = blueDie.value + whiteDie.value;
+                        else continue;
+                    }
+
+                    switch(sect) {
+                        case 'yellow': {
+                            for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
+                                const v=state.yellow[r][c];
+                                if (v!==null && !state.yellowMarked[r][c] && v===checkValue)
+                                    targets.push({section:'yellow',row:r,col:c});
+                            }
+                            break;
+                        }
+                        case 'blue': {
+                            for (let r=0;r<3;r++) for (let c=0;c<4;c++) {
+                                const v=state.blue[r][c];
+                                if (v!==null && !state.blueMarked[r][c] && v===checkValue)
+                                    targets.push({section:'blue',row:r,col:c});
+                            }
+                            break;
+                        }
+                        case 'green': {
+                            for (let i=0;i<state.greenMarked.length;i++) {
+                                if (state.greenMarked[i]) continue;
+                                // need previous marked (or first)
+                                if (i>0 && !state.greenMarked[i-1]) continue;
+                                if (checkValue >= greenReqValues[i])
+                                    targets.push({section:'green',index:i});
+                                break; // only first available
+                            }
+                            break;
+                        }
+                        case 'orange': {
+                            for (let i=0;i<state.orangeValues.length;i++) {
+                                if (state.orangeValues[i]!==null) continue;
+                                if (i>0 && state.orangeValues[i-1]===null) continue;
+                                targets.push({section:'orange',index:i});
+                                break;
+                            }
+                            break;
+                        }
+                        case 'purple': {
+                            for (let i=0;i<state.purpleValues.length;i++) {
+                                if (state.purpleValues[i]!==null) continue;
+                                if (i>0 && state.purpleValues[i-1]===null) continue;
+                                const prev=i>0 ? state.purpleValues[i-1] : null;
+                                if (prev===null || prev===6 || checkValue>prev)
+                                    targets.push({section:'purple',index:i});
+                                break;
+                            }
+                            break;
+                        }
+                    }
+                }
+                return targets;
+            }
+
+            // build pip HTML for a given value (1-6) for mini slots
+            function buildMiniPipHTML(value) {
+                const positions = pipMap[value] || [];
+                let cells = '';
+                for (let i=0; i<9; i++) {
+                    cells += positions.includes(i)
+                        ? '<div class="second-pip"></div>'
+                        : '<div class="second-pip empty"></div>';
+                }
+                return cells;
+            }
+
+            // assign the played die to second tray
+            function assignToSecondTray(dieColor, dieValue) {
+                const emptyIdx = secondTrayState.findIndex(s => s===null);
+                if (emptyIdx===-1) return;
+                secondTrayState[emptyIdx] = {color:dieColor, value:dieValue};
+                // rerender second tray
+                const slots = document.querySelectorAll('.second-slot');
+                slots.forEach((slot, i) => {
+                    const data = secondTrayState[i];
+                    if (data) {
+                        slot.classList.add('filled');
+                        const colorIdx = COLOR_NAMES.indexOf(data.color);
+                        const hex = colorIdx>=0 ? COLOR_SET[colorIdx] : '#ccc';
+                        slot.style.setProperty('--slot-color', hex);
+                        slot.innerHTML = buildMiniPipHTML(data.value);
+                    } else {
+                        slot.classList.remove('filled');
+                        slot.style.removeProperty('--slot-color');
+                        slot.textContent = i+1;
+                    }
+                });
+            }
+
+            function updateRollButton() {
+                const btn = document.getElementById('rollBtn');
+                if (postSimPhase && !postSimUsed) {
+                    btn.disabled = true;
+                    btn.textContent = '▶ Дальше';
+                    btn.style.background = '#059669';
+                } else if (postSimUsed) {
+                    btn.disabled = false;
+                    btn.textContent = '🎲 Бросить';
+                    btn.style.background = '#3a2f1f';
+                } else {
+                    const secondFull = secondTrayState.every(s => s !== null);
+                    const mainEmpty = currentDice.length === 0;
+                    const canAdvance = secondFull || mainEmpty;
+                    if (canAdvance) {
+                        btn.disabled = false;
+                        btn.textContent = '▶ Дальше';
+                        btn.style.background = '#059669';
+                    } else {
+                        btn.disabled = true;
+                        btn.textContent = '🎲 Бросить';
+                        btn.style.background = '#3a2f1f';
+                    }
                 }
             }
 
-            function doRoll() {
-                const btn = document.getElementById('rollBtn');
-                btn.disabled = true;
-                btn.textContent = '🎲 ...';
-                // shake animation
-                const els = document.querySelectorAll('#diceRow .dice');
-                els.forEach(el => el.classList.add('rolling'));
-                setTimeout(() => {
-                    const results = rollDice();
-                    renderDice(results);
-                    btn.disabled = false;
-                    btn.textContent = '🎲 Бросить';
-                }, 650);
+            function helperPickValue(values) {
+                // get highest value where at least 2 dice are >= it
+                if (values.length < 2) return values.length>0 ? values[values.length-1] : 0;
+                for (let i = values.length-1; i >= 0; i--) {
+                    const v = values[i];
+                    if (values.filter(x => x >= v).length >= 2) return v;
+                }
+                return values[values.length-1];
             }
 
-            document.getElementById('rollBtn').addEventListener('click', doRoll);
+            function simulateTurn() {
+                if (animating) return;
+                // Clear trays before simulating
+                secondTrayState = [null, null, null];
+                sideTrayState = [];
+                // Round 1: roll 6 dice
+                const round1 = Array.from({length:6},()=>Math.floor(Math.random()*6)+1).sort((a,b)=>a-b);
+                // pick highest value where at least 2 dice are >= it
+                let pick1 = helperPickValue(round1);
+                const smaller1 = round1.filter(v => v < pick1);
+                // remove exactly one die with value=pick1
+                const round1Cp = [...round1];
+                const idx1 = round1Cp.indexOf(pick1);
+                const remaining1 = idx1>=0 ? round1Cp.filter((_,i)=>i!==idx1).filter(v => v >= pick1) : round1Cp.filter(v => v >= pick1).slice(1);
+                // assign to second tray
+                const emptyIdx1 = secondTrayState.findIndex(s => s===null);
+                if (emptyIdx1 >= 0) {
+                    const cName1 = shuffleColors()[0];
+                    secondTrayState[emptyIdx1] = {color: getColorNameFromHex(cName1), value: pick1};
+                }
+                for (const v of smaller1) {
+                    const cName = shuffleColors()[0];
+                    const cn = getColorNameFromHex(cName);
+                    if (!sideTrayState.some(s => s.color === cn))
+                        sideTrayState.push({color: cn, value: v});
+                }
+
+                // Round 2: reroll remaining (must leave at least 1 >= pick2)
+                const round2 = remaining1.map(()=>Math.floor(Math.random()*6)+1).sort((a,b)=>a-b);
+                let pick2 = round2.length > 0 ? helperPickValue(round2) : 0;
+                const smaller2 = round2.filter(v => v < pick2);
+                // remove exactly one die with value=pick2
+                const round2Cp = [...round2];
+                const idx2 = round2Cp.indexOf(pick2);
+                const remaining2 = idx2>=0 ? round2Cp.filter((_,i)=>i!==idx2).filter(v => v >= pick2) : round2Cp.filter(v => v >= pick2).slice(1);
+                const emptyIdx2 = secondTrayState.findIndex(s => s===null);
+                if (emptyIdx2 >= 0 && pick2 > 0) {
+                    const cName2 = shuffleColors()[0];
+                    secondTrayState[emptyIdx2] = {color: getColorNameFromHex(cName2), value: pick2};
+                }
+                for (const v of smaller2) {
+                    const cName = shuffleColors()[0];
+                    const cn = getColorNameFromHex(cName);
+                    if (!sideTrayState.some(s => s.color === cn))
+                        sideTrayState.push({color: cn, value: v});
+                }
+
+                // Round 3: reroll remaining, take max
+                const round3 = remaining2.map(()=>Math.floor(Math.random()*6)+1).sort((a,b)=>a-b);
+                let pick3 = round3.length > 0 ? Math.max(...round3) : 0;
+                const smaller3 = round3.filter(v => v < pick3);
+                const emptyIdx3 = secondTrayState.findIndex(s => s===null);
+                if (emptyIdx3 >= 0 && pick3 > 0) {
+                    const cName3 = shuffleColors()[0];
+                    secondTrayState[emptyIdx3] = {color: getColorNameFromHex(cName3), value: pick3};
+                }
+                // all remaining go to side tray
+                const allRemaining3 = round3.filter(v => v >= pick3).slice(1); // exclude picked one
+                for (const v of [...smaller3, ...allRemaining3]) {
+                    const cName = shuffleColors()[0];
+                    const cn = getColorNameFromHex(cName);
+                    if (!sideTrayState.some(s => s.color === cn))
+                        sideTrayState.push({color: cn, value: v});
+                }
+
+                // clear main dice area and redraw trays
+                const container = document.getElementById('diceRow3d');
+                container.innerHTML = '';
+                currentDice = [];
+                // re-render second tray
+                const slots = document.querySelectorAll('.second-slot');
+                slots.forEach((slot, i) => {
+                    const data = secondTrayState[i];
+                    if (data) {
+                        slot.classList.add('filled');
+                        const colorIdx = COLOR_NAMES.indexOf(data.color);
+                        const hex = colorIdx>=0 ? COLOR_SET[colorIdx] : '#ccc';
+                        slot.style.setProperty('--slot-color', hex);
+                        slot.innerHTML = buildMiniPipHTML(data.value);
+                    } else {
+                        slot.classList.remove('filled');
+                        slot.style.removeProperty('--slot-color');
+                        slot.textContent = i+1;
+                    }
+                });
+                // re-render side tray
+                const sideSlots = document.querySelectorAll('.side-slot');
+                sideSlots.forEach(s => { s.textContent = ''; s.style.background = '#e3ded3'; });
+                let si = 0;
+                for (const d of sideTrayState) {
+                    if (si >= sideSlots.length) break;
+                    const colorIdx = COLOR_NAMES.indexOf(d.color);
+                    const hex = colorIdx>=0 ? COLOR_SET[colorIdx] : '#ccc';
+                    sideSlots[si].style.background = hex;
+                    sideSlots[si].innerHTML = buildMiniPipHTML(d.value);
+                    sideSlots[si].style.display = 'grid';
+                    sideSlots[si].style.gridTemplateColumns = '1fr 1fr 1fr';
+                    sideSlots[si].style.gridTemplateRows = '1fr 1fr 1fr';
+                    sideSlots[si].style.padding = '2px';
+                    si++;
+                }
+                postSimPhase = true;
+                postSimUsed = false;
+                // make slots clickable with event listeners
+                document.querySelectorAll('.second-slot.filled').forEach((el, idx) => {
+                    el.style.cursor = 'pointer';
+                    const data = secondTrayState[idx];
+                    if (data) {
+                        el.onclick = function() {
+                            if (postSimPhase && !postSimUsed) {
+                                // first check if any side-tray die has valid targets
+                                const sideHasValid = sideTrayState.some(d => getValidTargets(getColorNameFromHex(COLOR_SET[COLOR_NAMES.indexOf(d.color)]), d.value, []).length > 0);
+                                // if side has valid, only side slots can be clicked (skip second tray)
+                                if (sideHasValid) return;
+                                handlePostSimSlotClick(data.color, data.value);
+                            }
+                        };
+                    }
+                });
+                document.querySelectorAll('.side-slot').forEach((el, idx) => {
+                    if (el.style.background !== '#e3ded3' && el.style.background !== '') {
+                        el.style.cursor = 'pointer';
+                        const data = sideTrayState[idx];
+                        if (data) {
+                            el.onclick = function() {
+                                if (postSimPhase && !postSimUsed) {
+                                    handlePostSimSlotClick(data.color, data.value);
+                                }
+                            };
+                        }
+                    }
+                });
+                updateRollButton();
+            }
+
+            function handlePostSimSlotClick(colorName, value) {
+                if (postSimUsed) return;
+                clearPending();
+                // create a virtual pending die (no DOM element)
+                pendingDie = {dieObj: null, colorName, value};
+                // find valid targets
+                const valid = getValidTargets(colorName, value, []);
+                validCells = valid;
+                for (const t of valid) {
+                    const pendingClass = 'pending-'+t.section;
+                    if (t.section==='yellow' && t.row!==undefined && t.col!==undefined) {
+                        const cells = document.querySelectorAll('#yellowGridContainer .cell');
+                        const idx = t.row*4 + t.col;
+                        if (cells[idx]) cells[idx].classList.add(pendingClass);
+                    } else if (t.section==='blue' && t.row!==undefined && t.col!==undefined) {
+                        const cells = document.querySelectorAll('#blueGridContainer .cell');
+                        const idx = t.row*4 + t.col;
+                        if (cells[idx]) cells[idx].classList.add(pendingClass);
+                    } else if (t.section==='green' && t.index!==undefined) {
+                        const cells = document.querySelectorAll('#greenRow .cell');
+                        if (cells[t.index]) cells[t.index].classList.add(pendingClass);
+                    } else if (t.section==='orange' && t.index!==undefined) {
+                        const cells = document.querySelectorAll('#orangeRow .cell');
+                        if (cells[t.index]) cells[t.index].classList.add(pendingClass);
+                    } else if (t.section==='purple' && t.index!==undefined) {
+                        const cells = document.querySelectorAll('#purpleRow .cell');
+                        if (cells[t.index]) cells[t.index].classList.add(pendingClass);
+                    }
+                }
+                if (valid.length === 0) {
+                    // no valid cells for this die, deselect
+                    clearPending();
+                }
+            }
+
+            function sendSmallerToSideTray(selectedValue) {
+                const sideSlots = document.querySelectorAll('.side-slot');
+                // find dice with value < selectedValue
+                const toRemove = currentDice.filter(d => d.value < selectedValue);
+                // add to side tray state (persist)
+                for (const d of toRemove) {
+                    const cName = getColorNameFromHex(d.color);
+                    if (!sideTrayState.some(s => s.color === cName)) {
+                        sideTrayState.push({color: cName, value: d.value});
+                    }
+                    if (d.wrapper && d.wrapper.parentNode) d.wrapper.remove();
+                }
+                // re-render side tray from state
+                sideSlots.forEach(s => { s.textContent = ''; s.style.background = '#e3ded3'; });
+                let slotIdx = 0;
+                for (let si=0; si<sideTrayState.length && slotIdx < sideSlots.length; si++) {
+                    const d = sideTrayState[si];
+                    const colorIdx = COLOR_NAMES.indexOf(d.color);
+                    const hex = colorIdx>=0 ? COLOR_SET[colorIdx] : '#ccc';
+                    sideSlots[slotIdx].style.background = hex;
+                    sideSlots[slotIdx].innerHTML = buildMiniPipHTML(d.value);
+                    sideSlots[slotIdx].style.display = 'grid';
+                    sideSlots[slotIdx].style.gridTemplateColumns = '1fr 1fr 1fr';
+                    sideSlots[slotIdx].style.gridTemplateRows = '1fr 1fr 1fr';
+                    sideSlots[slotIdx].style.padding = '2px';
+                    sideSlots[slotIdx].style.alignItems = 'center';
+                    sideSlots[slotIdx].style.justifyItems = 'center';
+                    slotIdx++;
+                }
+                currentDice = currentDice.filter(d => d.value >= selectedValue);
+            }
+
+            function buildDiceRow(sortedValues, colors) {
+                const container=document.getElementById('diceRow3d');
+                container.innerHTML='';
+                currentDice=[];
+                sortedValues.forEach((val,idx)=>{
+                    const color=colors[idx];
+                    const {wrapper,shadow}=createDieElement(val,color);
+                    wrapper.style.cursor='pointer';
+                    wrapper.addEventListener('click', (e)=>{
+                        if (animating) return;
+                        e.stopPropagation();
+                        // find this die in currentDice
+                        const dieObj = currentDice.find(d => d.wrapper===wrapper);
+                        if (!dieObj) return;
+                        const colorName = getColorNameFromHex(dieObj.color);
+                        // toggle selection: if same die clicked, deselect
+                        if (pendingDie && pendingDie.dieObj === dieObj) {
+                            clearPending();
+                            return;
+                        }
+                        clearPending();
+                        // DON'T send smaller dice here; they go AFTER cell is applied
+                        pendingDie = {dieObj, colorName, value: dieObj.value};
+                        wrapper.classList.add('pending-selected');
+                        updateRollButton();
+                        // find valid targets
+                        validCells = getValidTargets(colorName, dieObj.value, currentDice);
+                        // highlight valid cells by re-rendering with pending classes
+                        for (const t of validCells) {
+                            const pendingClass = 'pending-'+t.section;
+                            if (t.section==='yellow' && t.row!==undefined && t.col!==undefined) {
+                                const cells = document.querySelectorAll('#yellowGridContainer .cell');
+                                const idx = t.row*4 + t.col;
+                                if (cells[idx]) cells[idx].classList.add(pendingClass);
+                            } else if (t.section==='blue' && t.row!==undefined && t.col!==undefined) {
+                                const cells = document.querySelectorAll('#blueGridContainer .cell');
+                                const idx = t.row*4 + t.col;
+                                if (cells[idx]) cells[idx].classList.add(pendingClass);
+                            } else if (t.section==='green' && t.index!==undefined) {
+                                const cells = document.querySelectorAll('#greenRow .cell');
+                                if (cells[t.index]) cells[t.index].classList.add(pendingClass);
+                            } else if (t.section==='orange' && t.index!==undefined) {
+                                const cells = document.querySelectorAll('#orangeRow .cell');
+                                if (cells[t.index]) cells[t.index].classList.add(pendingClass);
+                            } else if (t.section==='purple' && t.index!==undefined) {
+                                const cells = document.querySelectorAll('#purpleRow .cell');
+                                if (cells[t.index]) cells[t.index].classList.add(pendingClass);
+                            }
+                        }
+                    });
+                    container.appendChild(wrapper);
+                    currentDice.push({wrapper,shadow,value:val,color});
+                });
+            }
+
+            function randomStart(index) {
+                const variants = [
+                    {x:-200-Math.random()*120,y:-280-Math.random()*180,rz:100+Math.random()*190},
+                    {x:-110-Math.random()*110,y:-320-Math.random()*200,rz:-150-Math.random()*180},
+                    {x:70+Math.random()*120,y:-340-Math.random()*180,rz:200+Math.random()*240},
+                    {x:180+Math.random()*130,y:-260-Math.random()*210,rz:-90-Math.random()*200},
+                    {x:-170-Math.random()*150,y:-340-Math.random()*150,rz:70+Math.random()*290},
+                    {x:140+Math.random()*150,y:-290-Math.random()*220,rz:-220-Math.random()*230},
+                ];
+                const v=variants[index]||variants[0];
+                return {x:v.x,y:v.y,rz:v.rz,rx:(Math.floor(Math.random()*3)+2)*360,ry:(Math.floor(Math.random()*3)+2)*360,rzExtra:(Math.floor(Math.random()*2)+1)*360};
+            }
+
+            function spawnParticles(clientX,clientY) {
+                const scene=document.getElementById('diceArea');
+                const rect=scene.getBoundingClientRect();
+                const x=clientX-rect.left;
+                const y=clientY-rect.top;
+                const count=3+Math.floor(Math.random()*5);
+                for(let i=0;i<count;i++){
+                    const p=document.createElement('div');
+                    p.className='particle';
+                    const angle=Math.random()*Math.PI*2;
+                    const dist=6+Math.random()*18;
+                    const px=Math.cos(angle)*dist;
+                    const py=Math.sin(angle)*dist-Math.random()*10;
+                    p.style.cssText=`left:${x}px; top:${y}px; --px:${px}px; --py:${py}px; animation-duration:${0.2+Math.random()*0.35}s; animation-delay:${Math.random()*0.08}s; width:${2+Math.random()*3}px; height:${2+Math.random()*3}px; background:${Math.random()>0.5?'#ffe9b5':'#fff3d0'};`;
+                    scene.appendChild(p);
+                    p.addEventListener('animationend',()=>p.remove());
+                }
+            }
+
+            let animating=false;
+            let activeAnims=[];
+
+            function rollDice() {
+                if(animating) return;
+                animating=true;
+                const btn=document.getElementById('rollBtn');
+                btn.disabled=true;
+
+                activeAnims.forEach(a=>{try{a.cancel();}catch(e){}});
+                activeAnims=[];
+
+                // count = how many dice to roll (default 6, or currentDice.length after playing)
+                const count = currentDice.length > 0 ? currentDice.length : 6;
+                const values=Array.from({length:count},()=>Math.floor(Math.random()*6)+1);
+                values.sort((a,b)=>a-b);
+                const colors=shuffleColors();
+                buildDiceRow(values,colors);
+                const dice=currentDice;
+
+                dice.forEach((d,i)=>{
+                    const start=randomStart(i);
+                    d.wrapper.style.transition='none';
+                    d.wrapper.style.transform=`translate3d(${start.x}px, ${start.y}px, 0px) rotateX(${start.rx}deg) rotateY(${start.ry}deg) rotateZ(${start.rz+start.rzExtra}deg)`;
+                    d.shadow.style.transition='none';
+                    d.shadow.style.transform=`translateX(-50%) translateZ(-21px) scale(2.7)`;
+                    d.shadow.style.opacity='0.08';
+                    void d.wrapper.offsetHeight;
+                    void d.shadow.offsetHeight;
+                });
+
+                const baseDelay=50;
+                const duration=550;
+                const finalTransform='translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg)';
+
+                dice.forEach((d,i)=>{
+                    const start=randomStart(i);
+                    const delay=baseDelay*i;
+                    const startTransform=`translate3d(${start.x}px, ${start.y}px, 0px) rotateX(${start.rx}deg) rotateY(${start.ry}deg) rotateZ(${start.rz+start.rzExtra}deg)`;
+                    const dieKeyframes=[
+                        {transform:startTransform,offset:0,easing:'cubic-bezier(0.25,0.7,0.35,1.0)'},
+                        {transform:`translate3d(${start.x*0.15}px, ${start.y*0.04}px, 0px) rotateX(${start.rx*0.2}deg) rotateY(${start.ry*0.2}deg) rotateZ(${(start.rz+start.rzExtra)*0.12}deg)`,offset:0.72,easing:'cubic-bezier(0.3,0.75,0.4,1.0)'},
+                        {transform:`translate3d(0px, 4px, 0px) rotateX(${start.rx*0.02}deg) rotateY(${start.ry*0.02}deg) rotateZ(0deg)`,offset:0.9,easing:'cubic-bezier(0.25,0.85,0.45,1.0)'},
+                        {transform:finalTransform,offset:1,easing:'ease-out'},
+                    ];
+                    const shadowKeyframes=[
+                        {transform:'translateX(-50%) translateZ(-16px) scale(3.0)',opacity:0.06,offset:0,easing:'cubic-bezier(0.25,0.7,0.35,1.0)'},
+                        {transform:'translateX(-50%) translateZ(-16px) scale(1.8)',opacity:0.2,offset:0.72,easing:'cubic-bezier(0.3,0.75,0.4,1.0)'},
+                        {transform:'translateX(-50%) translateZ(-16px) scale(1.05)',opacity:0.6,offset:0.9,easing:'cubic-bezier(0.25,0.85,0.45,1.0)'},
+                        {transform:'translateX(-50%) translateZ(-16px) scale(1)',opacity:0.65,offset:1,easing:'ease-out'},
+                    ];
+                    const dieAnim=d.wrapper.animate(dieKeyframes,{duration,delay,fill:'forwards'});
+                    const shadowAnim=d.shadow.animate(shadowKeyframes,{duration,delay,fill:'forwards'});
+                    activeAnims.push(dieAnim,shadowAnim);
+
+                    const particleTime=delay+duration*0.9;
+                    setTimeout(()=>{
+                        const rect=d.wrapper.getBoundingClientRect();
+                        const cx=rect.left+rect.width/2;
+                        const cy=rect.top+rect.height/2;
+                        spawnParticles(cx,cy);
+                    },particleTime);
+
+                    setTimeout(()=>{
+                        d.wrapper.style.transform=finalTransform;
+                        d.wrapper.style.transition='transform 0.08s ease-out';
+                        d.shadow.style.transform='translateX(-50%) translateZ(-16px) scale(1)';
+                        d.shadow.style.opacity='0.65';
+                        d.shadow.style.transition='all 0.08s ease-out';
+                    },delay+duration);
+                });
+
+                const totalTime=baseDelay*5+duration+160;
+                setTimeout(()=>{
+                    animating=false;
+                    btn.disabled=false;
+                    activeAnims=[];
+                    updateRollButton();
+                },totalTime);
+            }
+
+            document.getElementById('rollBtn').addEventListener('click', function() {
+                if (postSimUsed) {
+                    // reset trays and start new round
+                    secondTrayState = [null, null, null];
+                    sideTrayState = [];
+                    postSimPhase = false;
+                    postSimUsed = false;
+                    // clear tray visuals
+                    document.querySelectorAll('.second-slot').forEach((slot, i) => {
+                        slot.classList.remove('filled');
+                        slot.style.removeProperty('--slot-color');
+                        slot.style.cursor = 'default';
+                        slot.onclick = null;
+                        slot.textContent = i+1;
+                    });
+                    document.querySelectorAll('.side-slot').forEach(slot => {
+                        slot.textContent = '';
+                        slot.style.background = '#e3ded3';
+                        slot.style.cursor = 'default';
+                        slot.onclick = null;
+                    });
+                    rollDice();
+                    return;
+                }
+                const secondFull = secondTrayState.every(s => s !== null);
+                const anyInSecond = secondTrayState.some(s => s !== null);
+                const mainEmpty = currentDice.length === 0;
+                // simulateTurn only if second tray is full, OR main is empty and at least something was played
+                if (secondFull || (mainEmpty && anyInSecond)) {
+                    simulateTurn();
+                } else {
+                    rollDice();
+                }
+            });
+            document.getElementById('rerollBtn').addEventListener('click', function() {
+                if (postSimPhase) return; // can't reroll during post-sim phase
+                if (state.rerollCount <= 0) return;
+                if (currentDice.length === 0) return;
+                if (animating) return;
+                state.rerollCount--;
+                rollDice();
+            });
             document.getElementById('resetBtn').addEventListener('click', resetAll);
             renderAll();
-            // initial roll
-            doRoll();
         })();
     </script>
 </body>
